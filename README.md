@@ -8,24 +8,51 @@ Contoh:
 
 | **NPM**         | **Nama**                  |
 |-----------------|---------------------------|
-| 1408102400xx    | Asep Injeksi              |
-| 1408102400xx    | Tukimin Sulaeman          |
-| 1408102400xx    | Ahmad Ghani Rabbani       |
+| 140810240005    | Aulia Fadhila Mumtaza     |
+| 140810240011    | Katrina Grace Kwok        |
+| 140810240081    | Aliya Zahra Nurazizah     |
 
 ## **Deskripsi Project**  
-Jelaskan bagaimana gambaran website kalian nanti dan beberapa fitur-fitur yang ada.
+Website ini merupakan platform e-commerce fashion yang menyediakan berbagai pilihan pakaian dan aksesori untuk wanita, pria, maupun unisex. Website akan dirancang dengan interaktif dan user-friendly agar memberikan pengalaman belanja yang nyaman bagi pengguna, khususnya Gen Z yang menyukai tren fashion terkini.
+
+Pengguna dapat dengan mudah mencari produk berdasarkan kategori (Wanita, Pria, Aksesori), subkategori (Top, Pants, Outer, Bag, dll), serta memanfaatkan fitur pencarian dan filter untuk mempersempit pilihan sesuai kebutuhan mereka.
 
 ### Fitur Utama:
-Sebutkan fitur utama yang ada di website kalian.
+1. Kategori Produk 
+- Wanita (Top, Pants, Outer, Dress, dll)
+- Pria (Top, Pants, Outer, dll)
+- Aksesori (Bag, Hat, Jewelry, dll)
+
+2. Pencarian & Filter Produk
+- Cari produk berdasarkan nama, kategori, ukuran, warna, atau harga.
+
+3. Wishlist
+- Menyimpan produk favorit untuk dibeli nanti.
+
+4. Keranjang Belanja (Cart)
+- Menambahkan produk, mengatur jumlah, dan melanjutkan ke checkout.
+
+5. Profil Pengguna
+- Registrasi/Login akun, mengatur data diri, alamat, dan histori belanja.
+
+6. Checkout & Pembayaran
+- Memilih metode pembayaran (transfer bank, e-wallet, kartu kredit) dan konfirmasi pesanan.
+
+7. Notifikasi Pesanan
+- Informasi status pesanan (pending, dikemas, dikirim, selesai).
+
+8. Responsif Design
+- Bisa diakses dengan baik melalui desktop maupun mobile.
 
 ## **Fungsi**
-Sebutkan apa fungsi-fungsi dari website kalian.
+Untuk memudahkan pengguna dalam mencari dan menemukan produk fashion yang sesuai dengan kebutuhan, baik untuk wanita maupun pria.
 
 ## **Tujuan**
-Sebutkan apa tujuan-tujuan dari website kalian.
+1. Memberikan pengalaman belanja online yang nyaman, dan cepat.
+2. ⁠Memperluas jangkauan pasar sehingga produk bisa dikenal lebih banyak orang.
 
 ## **Target Pengguna**
-Sebutkan target pengguna dari website kalian.
+Target utama adalah Generasi Z, yaitu pengguna dengan rentang usia remaja hingga dewasa muda yang aktif di dunia digital, mengikuti tren terkini, dan terbiasa berbelanja online.
 
 ## **Mockup Sederhana**
 Berikan mockup sederhana dari tampilan website kalian keseluruhan.
