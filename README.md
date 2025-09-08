@@ -55,7 +55,8 @@ Untuk memudahkan pengguna dalam mencari dan menemukan produk fashion yang sesuai
 Target utama adalah Generasi Z, yaitu pengguna dengan rentang usia remaja hingga dewasa muda yang aktif di dunia digital, mengikuti tren terkini, dan terbiasa berbelanja online.
 
 ## **Mockup Sederhana**
-(https://drive.google.com/drive/folders/1QdYAVwcGwNUDzGpmXFGDqnugx2qJuIdx?usp=sharing)
+(https://drive.google.com/drive/folders/1QdYAVwcGwNUDzGpmXFGDqnugx2qJuIdx?usp=sharing) [Mock-Up kasar]
+(https://www.figma.com/team_invite/redeem/oiYS9WX6Hpnj6AZpVEGT3J) [Mock-Up Design]
   
 ## **Skema Database**
 (https://drive.google.com/drive/folders/1QdYAVwcGwNUDzGpmXFGDqnugx2qJuIdx?usp=sharing)
