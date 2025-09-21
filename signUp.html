@@ -1,55 +1,87 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <link rel="stylesheet" href="signUp.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <title>Sign Up</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+  <link rel="stylesheet" href="signUp.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <title>Sign Up</title>
 </head>
 <body>
-    <header>
-        <div class="container">
-            <div class="logo">
-                <a href="signUp.html">KAY-A</a>
-            </div>
-            <nav class="navigation">
-                <ul>
-                    <li><a href="#">Women</a></li>
-                    <li><a href="#">Men</a></li>
-                    <li><a href="#">Accesories</a></li>
-                </ul>
-            </nav>
-            <div class="icons">
-                <a href="#"><i class="fas fa-search"></i></a>
-                <a href="#"><i class="fas fa-user"></i></a>
-                <a href="#"><i class="fas fa-heart"></i></a>
-                <a href="#"><i class="fas fa-shopping-bag"></i></a>
-            </div>
-        </div>
-    </header>
-
-    <div class="signup-container">
-        <h2>Sign Up</h2>
-        <p class="subtitle">Please fill the information below:</p>
-        
-        <form>
-            <input type="text" id="firstname" name="firstname" placeholder="First Name" class="firstname-input">
-            <input type="text" id="lastname" name="lastname" placeholder="Last Name" class="lastname-input">
-
-            <input type="email" id="email" name="email" placeholder="E-mail" class="email-input">
-            <input type="password" id="password" name="password" placeholder="Password">
-            <input type="tel" id="phone" name="phone" placeholder="Phone" class="phone-input">
-            
-            <button type="submit">Sign Up</button>
-        </form>
-        
-        <p class="login-link">Already have an account? <a href="login.html">Log In</a></p>
+  <header>
+    <div class="container d-flex justify-content-between align-items-center">
+      <div class="logo">
+        <a href="signUp.html">KAY-A</a>
+      </div>
+      <nav class="navigation">
+        <ul class="d-flex gap-3 list-unstyled m-0">
+          <li><a href="#">Women</a></li>
+          <li><a href="#">Men</a></li>
+          <li><a href="#">Accessories</a></li>
+        </ul>
+      </nav>
+      <div class="icons d-flex gap-3">
+        <a href="#"><i class="fas fa-search"></i></a>
+        <a href="#"><i class="fas fa-user"></i></a>
+        <a href="#"><i class="fas fa-heart"></i></a>
+        <a href="#"><i class="fas fa-shopping-bag"></i></a>
+      </div>
     </div>
+  </header>
+
+  <div class="signup-container text-center">
+    <h2>Sign Up</h2>
+    <p class="subtitle">Please fill the information below:</p>
     
+    <form id="signupForm" class="d-flex flex-column gap-2">
+      <input type="text" id="firstname" name="firstname" placeholder="First Name" required>
+      <input type="text" id="lastname" name="lastname" placeholder="Last Name" required>
+      <input type="email" id="email" name="email" placeholder="E-mail" required>
+      <input type="password" id="password" name="password" placeholder="Password" required>
+      <input type="tel" id="phone" name="phone" placeholder="Phone" required>
+      
+      <button type="submit" class="btn btn-dark">Sign Up</button>
+    </form>
+    
+    <p id="signupMessage" class="mt-3"></p>
+
+    <p class="login-link mt-2">Already have an account? <a href="login.html">Log In</a></p>
+  </div>
+
+  <script>
+    const signupForm = document.getElementById("signupForm");
+    const signupMessage = document.getElementById("signupMessage");
+
+    signupForm.addEventListener("submit", function(event) {
+      event.preventDefault();
+
+      const firstname = document.getElementById("firstname").value.trim();
+      const lastname = document.getElementById("lastname").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+
+      if (!firstname || !lastname || !email || !password || !phone) {
+        signupMessage.textContent = "⚠️ Please fill in all fields!";
+        signupMessage.style.color = "red";
+        return;
+      }
+
+      if (password.length < 6) {
+        signupMessage.textContent = "⚠️ Password must be at least 6 characters!";
+        signupMessage.style.color = "red";
+        return;
+      }
+
+      signupMessage.textContent = `✅ Sign Up successful! Welcome, ${firstname} ${lastname}`;
+      signupMessage.style.color = "green";
+
+      signupForm.reset();
+    });
+  </script>
 </body>
 </html>
