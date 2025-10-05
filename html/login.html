@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="../css/login.css">
     <title>Halaman LogIn</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,7 +36,7 @@
         <h2>Log In</h2>
         <p class="subtitle">Enter your email and password to login</p>
         
-        <form id="loginForm">
+        <form>
             <input type="email" id="email" name="email" placeholder="E-mail" class="email-input">
             <input type="password" id="password" name="password" placeholder="Password">
             
@@ -48,36 +48,8 @@
         </form>
         
         <p class="signup-link">Don't have an account? <a href="signUp.html">Sign Up here</a></p>
-        <p id="message" style="color:red; font-weight:500; margin-top:10px;"></p>
     </div>
-    <script>
-    document.addEventListener("DOMContentLoaded", () => {
-      const form = document.getElementById("loginForm");
-      const emailInput = document.getElementById("email");
-      const passwordInput = document.getElementById("password");
-      const message = document.getElementById("message");
+    <script src="../js/login.js"></script>
 
-      form.addEventListener("submit", function(e) {
-        e.preventDefault();
-
-        const email = emailInput.value.trim();
-        const password = passwordInput.value.trim();
-
-        if (email === "" || password === "") {
-          message.style.color = "red";
-          message.textContent = "Email dan password tidak boleh kosong!";
-          return;
-        }
-
-        if (email === "admin@example.com" && password === "12345") {
-          message.style.color = "green";
-          message.textContent = "Login berhasil! Selamat datang.";
-        } else {
-          message.style.color = "red";
-          message.textContent = "Email atau password salah!";
-        }
-      });
-    });
-  </script>
 </body>
 </html>
