@@ -1,0 +1,117 @@
+
+body {
+   background-color: #fff;
+}
+
+/*
+/* Wrapper putih untuk konten utama
+.content-wrapper {
+    max-width: 1200px;
+    margin: 30px auto;
+    background-color: #fff;
+    padding: 25px;
+} */
+
+
+.banner {
+    height: 450px;
+    background-size: cover;
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.banner-text-container {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    height: 100%;
+}
+
+.banner-text-left h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    color: #000;
+    margin: 0;
+    line-height: 1.1;
+    text-align: left;
+    height: 100%;
+}
+
+.banner-text-right p {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    color: #000;
+    margin: 0;
+    text-align: right;
+
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+
+.product-section {
+    padding-top: 40px;
+    /* padding-left: 40px;
+    padding-right: 40px; */
+    max-width: 90%;
+    margin: 30px auto;
+    background-color: #fff;
+    padding: 25px;
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 60px;
+}
+
+.product-card img {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-bottom: 15px;
+
+    aspect-ratio: 3 / 4;
+    object-fit: cover;  
+}
+
+.product-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.product-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5px;
+    text-align: left;
+}
+
+.product-name {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 0 0 5px 0;
+}
+
+.product-price {
+    font-size: 15px;
+    color: #555;
+    margin: 0;
+}
+
+.wishlist-icon {
+    font-size: 20px;
+    color: #333;
+}
+
+.wishlist-icon:hover i {
+    color: #ff0000;
+    font-weight: 900;
+}
