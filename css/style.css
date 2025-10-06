@@ -51,19 +51,19 @@ header {
     font-size: 18px;
 }
 
-.signup-container {
+.login-container {
     max-width: 400px;
     margin: 80px auto; 
     padding: 20px;
 }
 
-.signup-container h2 {
+.login-container h2 {
     font-size: 40px;
     font-weight: 700;
     margin-bottom: 10px;
 }
 
-.signup-container .subtitle {
+.login-container .subtitle {
     color: #888;
     margin-bottom: 40px;
 }
@@ -73,10 +73,14 @@ form {
     flex-direction: column;
 }
 
+input[type="email"],
+input[type="password"]
+
 input[type="text"],
 input[type="email"],
 input[type="password"],
-input[type="tel"] {
+input[type="tel"] 
+{
     width: 100%;
     padding: 15px;
     margin-bottom: 20px;
@@ -84,6 +88,17 @@ input[type="tel"] {
     border: 1px solid #ccc;
     font-size: 16px;
     box-sizing: border-box; /* Agar padding tidak menambah lebar */
+}
+
+.forgot-password {
+    text-align: right;
+    margin-bottom: 30px;
+}
+
+.forgot-password a {
+    color: #555;
+    font-size: 14px;
+    text-decoration: none;
 }
 
 button[type="submit"] {
@@ -98,12 +113,12 @@ button[type="submit"] {
     margin-bottom: 30px;
 }
 
-.login-link {
+.signup-link, .login-link {
     font-size: 14px;
     color: #555;
 }
 
-.login-link a {
+.signup-link a, .login-link a {
     color: #000;
     font-weight: 700;
     text-decoration: none;
