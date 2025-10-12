@@ -1,0 +1,60 @@
+/* Styling untuk Hero Section / Banner Utama */
+.hero-section {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start; /* Mengatur konten agar mulai dari kiri */
+    
+    height: 90vh; /* Mengisi tinggi layar */
+    padding-left: 10%; /* Memberi jarak dari tepi kiri */
+    
+    /* GANTI 'homepage-cover.jpg' DENGAN NAMA FILE GAMBAR ANDA */
+    background-image: url('../img/cover/dashboard-cover.jpg'); 
+    
+    background-size: cover;
+    background-position: center;
+    color: #000;
+}
+
+.hero-content {
+    text-align: left;
+}
+
+/* Styling untuk tulisan "SEPTEMBER'S COLLECTION" */
+.hero-content h1 {
+    font-family: 'Playfair Display', serif; /* Font seperti di contoh gambar */
+    color:#FFFFFF;
+    font-size: 64px;
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 0;
+}
+
+/* Styling untuk tombol "out now" */
+.cta-button {
+    display: inline-block;
+    background-color: rgba(221, 221, 221, 0.8); /* Warna abu-abu transparan */
+    color: #000;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 15px 50px;
+    border-radius: 50px; /* Membuat bentuk tombol menjadi lonjong */
+    margin-top: 25px;
+    margin-bottom: 25px;
+    transition: background-color 0.3s ease;
+}
+
+.cta-button:hover {
+    background-color: rgba(255, 255, 255, 0.9); /* Sedikit lebih terang saat disentuh */
+}
+
+/* Styling untuk tulisan "Effortless style..." */
+.hero-content p {
+    font-family: 'Playfair Display', serif;
+    color: #FFFFFF;
+    font-size: 28px;
+    line-height: 1.4;
+    margin: 0;
+}
+
