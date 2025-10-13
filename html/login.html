@@ -15,20 +15,20 @@
     <header>
         <div class="container">
             <div class="logo">
-                <a href="login.html">KAY-A</a>
+                <a href="../html/dashboard.html">KAY-A</a>
             </div>
             <nav class="navigation">
                 <ul>
-                    <li><a href="women.html">Women</a></li>
-                    <li><a href="men.html">Men</a></li>
-                    <li><a href="accessories.html">Accessories</a></li>
+                    <li><a href="../html/women.html">Women</a></li>
+                    <li><a href="../html/men.html">Men</a></li>
+                    <li><a href="../html/accessories.html">Accessories</a></li>
                 </ul>
             </nav>
             <div class="icons">
                 <a href="#"><i class="fas fa-search"></i></a>
-                <a href="login.html"><i class="fas fa-user"></i></a>
-                <a href="wishlist.html"><i class="fas fa-heart"></i></a>
-                <a href="cart.html"><i class="fas fa-shopping-bag"></i></a>
+                <a href="../html/login.html"><i class="fas fa-user"></i></a>
+                <a href="../html/wishlist.html"><i class="fas fa-heart"></i></a>
+                <a href="../html/cart.html"><i class="fas fa-shopping-bag"></i></a>
             </div>
         </div>
     </header>
@@ -37,10 +37,12 @@
         <h2>Log In</h2>
         <p class="subtitle">Enter your email and password to login</p>
         
-        <form>
+        <form id="loginForm">
             <input type="email" id="email" name="email" placeholder="E-mail" class="email-input">
             <input type="password" id="password" name="password" placeholder="Password">
             
+            <p id="message"></p>
+
             <div class="forgot-password">
                 <a href="#">Forgot Password?</a>
             </div>
@@ -48,9 +50,8 @@
             <button type="submit">Log in</button>
         </form>
         
-        <p class="signup-link">Don't have an account? <a href="signUp.html">Sign Up here</a></p>
+        <p class="signup-link">Don't have an account? <a href="../html/signUp.html">Sign Up here</a></p>
     </div>
     <script src="../js/login.js"></script>
-
 </body>
 </html>
