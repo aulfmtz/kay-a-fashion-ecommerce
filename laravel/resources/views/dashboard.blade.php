@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <link rel="stylesheet" href="{{ asset('css/header.css') }}">
-    
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/category.css') }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,6 +46,25 @@
             <p>Effortless style for<br>every breeze</p>
         </div>
     </main>
+     <section class="product-section">
+        <div class="product-grid">
+            {{-- Loop produk dari database --}}
+            @foreach($products as $product)
+            <div class="product-card">
+                <a href="{{ route('product.show', $product->productID) }}" class="product-link">
+                    <img src="{{ asset($product->image_url) }}" alt="{{ $product->product_name }}">
+                    <div class="product-info">
+                        <div class="product-details">
+                            <p class="product-name">{{ $product->product_name }}</p>
+                            <p class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+                        </div>
+                        <a href="#" class="wishlist-icon"><i class="far fa-heart"></i></a>
+                    </div>
+                </a>
+            </div>
+            @endforeach
+        </div>
+    </section>
 
 </body>
 </html>

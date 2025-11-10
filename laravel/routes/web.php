@@ -1,48 +1,36 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ProductController;
 
-// Halaman Utama: Menunjuk ke dashboard
+
 Route::get('/', function () {
     return view('dashboard');
-})->name('home'); 
+})->name('home');
 
-// Route untuk Dashboard
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->name('dashboard'); 
+Route::get('/dashboard', [ProductController::class, 'dashboard'])->name('dashboard');
 
-// Route untuk Login
+
 Route::get('/login', function () {
     return view('login');
 })->name('login');
 
-// Route untuk Women
-Route::get('/women', function () {
-    return view('women');
-})->name('women'); 
-
-// Route untuk Accessories
-Route::get('/accessories', function () {
-    return view('accessories');
-})->name('accessories'); 
-
-// Route untuk Cart
-Route::get('/cart', function () {
-    return view('cart');
-})->name('cart'); 
-
-// Route untuk Men
-Route::get('/men', function () {
-    return view('men');
-})->name('men');
-
-// Route untuk Sign Up
 Route::get('/signUp', function () {
     return view('signUp');
-})->name('signUp'); 
+})->name('signUp');
 
-// Route untuk Wishlist
+
+Route::get('/women', [ProductController::class, 'women'])->name('women');
+Route::get('/men', [ProductController::class, 'men'])->name('men');
+Route::get('/accessories', [ProductController::class, 'accessories'])->name('accessories');
+
+
+Route::get('/cart', function () {
+    return view('cart');
+})->name('cart');
+
 Route::get('/wishlist', function () {
     return view('wishlist');
-})->name('wishlist'); 
+})->name('wishlist');
+
+Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
