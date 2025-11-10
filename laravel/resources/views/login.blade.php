@@ -27,7 +27,11 @@
             <div class="icons">
                 <a href="#"><i class="fas fa-search"></i></a> 
                 
-                <a href="{{ route('login') }}"><i class="fas fa-user"></i></a>
+                @auth 
+                    <a href="{{ route('profile') }}" title="Profile"><i class="fas fa-user"></i></a>
+                @else
+                    <a href="{{ route('login') }}" title="Login"><i class="fas fa-user"></i></a>
+                @endauth
                 
                 <a href="{{ route('wishlist') }}"><i class="fas fa-heart"></i></a>
                 
@@ -40,7 +44,15 @@
         <h2>Log In</h2>
         <p class="subtitle">Enter your email and password to login</p>
         
-        <form id="loginForm">
+        <form method="POST" action="{{ url('/login') }}">
+            @csrf @if ($errors->any())
+                <div style="color: red; margin-bottom: 10px;">
+                    <ul>
+                        <li>{{ $errors->first('email') }}</li>
+                    </ul>
+                </div>
+            @endif
+
             <input type="email" id="email" name="email" placeholder="E-mail" class="email-input">
             <input type="password" id="password" name="password" placeholder="Password">
             

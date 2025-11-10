@@ -13,9 +13,9 @@
 </head>
 <body>
     <header>
-        <div class="container">
-            <div class="logo">
-                <a href="{{ route('dashboard') }}">KAY-A</a> 
+    <div class="container">
+        <div class="logo">
+            <a href="{{ route('dashboard') }}">KAY-A</a> 
             </div>
             <nav class="navigation">
                 <ul>
@@ -26,7 +26,11 @@
             </nav>
             <div class="icons">
                 <a href="#"><i class="fas fa-search"></i></a>
-                <a href="{{ route('login') }}"><i class="fas fa-user"></i></a>
+                @auth 
+                    <a href="{{ route('profile') }}" title="Profile"><i class="fas fa-user"></i></a>
+                @else
+                    <a href="{{ route('login') }}" title="Login"><i class="fas fa-user"></i></a>
+                @endauth
                 <a href="{{ route('wishlist') }}"><i class="fas fa-heart"></i></a>
                 <a href="{{ route('cart') }}"><i class="fas fa-shopping-bag"></i></a>
             </div>

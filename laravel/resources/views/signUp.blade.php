@@ -28,7 +28,11 @@
             <div class="icons">
                 <a href="#"><i class="fas fa-search"></i></a> 
                 
-                <a href="{{ route('login') }}"><i class="fas fa-user"></i></a>
+                @auth 
+                    <a href="{{ route('profile') }}" title="Profile"><i class="fas fa-user"></i></a>
+                @else
+                    <a href="{{ route('login') }}" title="Login"><i class="fas fa-user"></i></a>
+                @endauth
                 
                 <a href="{{ route('wishlist') }}"><i class="fas fa-heart"></i></a>
                 
@@ -41,13 +45,25 @@
         <h2>Sign Up</h2>
         <p class="subtitle">Please fill the information below:</p>
         
-        <form>
+        <form method="POST" action="{{ url('/signup') }}">
+            @csrf @if ($errors->any())
+                <div style="color: red; margin-bottom: 10px;">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <input type="text" id="firstname" name="firstname" placeholder="First Name" class="firstname-input">
             <input type="text" id="lastname" name="lastname" placeholder="Last Name" class="lastname-input">
 
             <input type="email" id="email" name="email" placeholder="E-mail" class="email-input">
             <input type="password" id="password" name="password" placeholder="Password">
+            <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Confirm Password" required>
             <input type="tel" id="phone" name="phone" placeholder="Phone" class="phone-input">
+            <textarea id="address" name="address" placeholder="Address" class="address-input" rows="3" required>{{ old('address') }}</textarea>
             
             <button type="submit">Sign Up</button>
         </form>
