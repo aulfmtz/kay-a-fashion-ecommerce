@@ -51,7 +51,6 @@
     text-align: right;
 }
 
-/* Tombol Aksi (Add to Cart & Delete) */
 .item-actions {
     display: flex;
     justify-content: flex-end;
@@ -69,4 +68,15 @@
 
 .action-btn:hover {
     color: #000;
+}
+
+.wishlist-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.wishlist-btn i {
+    font-size: 22px !important;
 }

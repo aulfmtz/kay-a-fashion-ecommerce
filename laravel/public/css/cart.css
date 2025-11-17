@@ -69,25 +69,25 @@
 }
 
 .item-quantity {
-    display: flex;
     align-items: center;
     justify-content: space-between;
     border: 1px solid #ccc;
     border-radius: 4px;
-    padding: 5px;
+    padding: 6px;
 }
 
 .quantity-btn {
     background: none;
     border: none;
-    font-size: 18px;
+    font-size: 20px;
     cursor: pointer;
-    padding: 0 10px;
+    padding: 0 15px;
 }
 
 .quantity-value {
-    font-size: 16px;
+    font-size: 18px;
     font-weight: 500;
+    align-items: center;
 }
 
 .item-total-price {
@@ -156,3 +156,4 @@
     font-weight: 700;
     border-radius: 5px;
 }
+

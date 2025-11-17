@@ -62,7 +62,7 @@
                             <p class="product-name">{{ $product->product_name }}</p>
                             <p class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
                         </div>
-                        <a href="#" class="wishlist-icon"><i class="far fa-heart"></i></a>
+                        
                     </div>
                 </a>
             </div>

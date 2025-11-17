@@ -63,7 +63,16 @@
                             <p class="product-name">{{ $product->product_name }}</p>
                             <p class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
                         </div>
-                        <a href="#" class="wishlist-icon"><i class="far fa-heart"></i></a>
+                        <form action="{{ route('wishlist.toggle', $product->productID) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="wishlist-btn">
+                                @if(in_array($product->productID, $wishlist))
+                                    <i class="fas fa-heart" style="color:red;font-size:22px;"></i>
+                                @else
+                                    <i class="far fa-heart" style="font-size:22px;"></i>
+                                @endif
+                            </button>
+                        </form>
                     </div>
                 </a>
             </div>

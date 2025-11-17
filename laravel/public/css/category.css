@@ -106,12 +106,18 @@ body {
     margin: 0;
 }
 
-.wishlist-icon {
-    font-size: 20px;
-    color: #333;
+.wishlist-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
 }
 
-.wishlist-icon:hover i {
-    color: #ff0000;
+.wishlist-btn i {
+    font-size: 22px !important;
+}
+
+.wishlist-btn:hover i{
+    color: #ff0000; 
     font-weight: 900;
 }

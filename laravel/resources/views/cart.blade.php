@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     
     <link rel="stylesheet" href="{{ asset('css/header.css') }}">
-    
     <link rel="stylesheet" href="{{ asset('css/cart.css') }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +15,8 @@
     <title>My Cart - KAY-A</title>
 </head>
 <body>
-   <header>
+
+<header>
     <div class="container">
         <div class="logo">
             <a href="{{ route('dashboard') }}">KAY-A</a>
@@ -29,105 +29,103 @@
             </ul>
         </nav>
         <div class="icons">
-            <a href="#"><i class="fas fa-search"></i></a> 
+            <a href="#"><i class="fas fa-search"></i></a>
             
             @auth 
-                <a href="{{ route('profile') }}" title="Profile"><i class="fas fa-user"></i></a>
+                <a href="{{ route('profile') }}"><i class="fas fa-user"></i></a>
             @else
-                <a href="{{ route('login') }}" title="Login"><i class="fas fa-user"></i></a>
+                <a href="{{ route('login') }}"><i class="fas fa-user"></i></a>
             @endauth
             
             <a href="{{ route('wishlist') }}"><i class="fas fa-heart"></i></a>
-            
             <a href="{{ route('cart') }}"><i class="fas fa-shopping-bag"></i></a>
         </div>
     </div>
-    </header>
+</header>
 
-    <main class="cart-container">
-        <h1>MY CART</h1>
+<main class="cart-container">
+    <h1>MY CART</h1>
 
-        <div class="cart-header">
-            <input type="checkbox" id="select-all-header" class="select-all">
-            <label for="select-all-header">All</label>
+    <div class="cart-header">
+        <input type="checkbox" id="select-all-header" class="select-all">
+        <label for="select-all-header">All</label>
+    </div>
+
+    <div class="cart-items-list">
+
+        {{-- EMPTY STATE --}}
+        @if(empty($products) || count($products) == 0)
+            <p style="text-align:center; margin-top:50px; font-size:18px;">
+                Nothing to see here
+            </p>
+        @else
+
+        {{-- LOOP DATA CART --}}
+        @foreach($products as $product)
+
+        <div class="cart-item">
+
+            <input 
+                type="checkbox" 
+                class="item-checkbox"
+                data-price="{{ $product->price }}"
+            >
+
+            <img src="{{ asset($product->image_url) }}" class="item-image">
+
+            <div class="item-details">
+                <h2 class="item-name">{{ $product->product_name }}</h2>
+                <p class="item-price">
+                    Rp {{ number_format($product->price, 0, ',', '.') }}
+                </p>
+            </div>
+
+            <div class="item-quantity">
+                <form action="{{ route('cart.update', $product->productID) }}" method="POST">
+                    @csrf
+                    <button name="action" value="decrease" class="quantity-btn">-</button>
+                    <span class="quantity-value">
+                        {{ session('cart')[$product->productID]['quantity'] ?? 1 }}
+                    </span>
+                    
+                    <button name="action" value="increase" class="quantity-btn">+</button>
+                </form>
+            </div>
+
+            <p class="item-total-price">
+                Rp {{ number_format($product->price * (session('cart')[$product->productID]['quantity'] ?? 1), 0, ',', '.') }}
+            </p>
+
+            <form action="{{ route('cart.remove', $product->productID) }}" method="POST">
+                @csrf
+                <button class="delete-btn">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </form>
+
         </div>
 
-        <div class="cart-items-list">
-            <div class="cart-item">
-                <input type="checkbox" class="item-checkbox" data-price="339150">
-                <img src="{{ asset('img/cart/gothic.png') }}" alt="GOTHIC STYLISH" class="item-image">
-                <div class="item-details">
-                    <h2 class="item-name">GOTHIC STYLISH</h2>
-                    <select name="color" class="item-options">
-                        <option value="black">Black</option>
-                        <option value="white">White</option>
-                    </select>
-                    <p class="item-price">Rp 339.150</p>
-                </div>
-                <div class="item-quantity">
-                    <button class="quantity-btn">-</button>
-                    <span class="quantity-value">1</span>
-                    <button class="quantity-btn">+</button>
-                </div>
-                <p class="item-total-price">Rp 339.150</p>
-                <button class="delete-btn"><i class="fas fa-trash-alt"></i></button>
-            </div>
+        @endforeach
+        @endif
 
-            <div class="cart-item">
-                <input type="checkbox" class="item-checkbox" data-price="201540">
-                <img src="{{ asset('img/cart/watch.png') }}" alt="1980'S GOBERT WATCH" class="item-image">
-                <div class="item-details">
-                    <h2 class="item-name">1980'S GOBERT WATCH</h2>
-                    <select name="color" class="item-options">
-                        <option value="black">Black</option>
-                    </select>
-                    <p class="item-price">Rp 201.540</p>
-                </div>
-                <div class="item-quantity">
-                    <button class="quantity-btn">-</button>
-                    <span class="quantity-value">2</span>
-                    <button class="quantity-btn">+</button>
-                </div>
-                <p class="item-total-price">Rp 403.080</p>
-                <button class="delete-btn"><i class="fas fa-trash-alt"></i></button>
-            </div>
+    </div>
+</main>
 
-            <div class="cart-item">
-                <input type="checkbox" class="item-checkbox" data-price="178990">
-                <img src="{{ asset('img/cart/skirt.png') }}" alt="FLARE SKIRTSY" class="item-image">
-                <div class="item-details">
-                    <h2 class="item-name">FLARE SKIRTSY</h2>
-                    <select name="color" class="item-options">
-                        <option value="black">Black</option>
-                    </select>
-                    <p class="item-price">Rp 178.990</p>
-                </div>
-                <div class="item-quantity">
-                    <button class="quantity-btn">-</button>
-                    <span class="quantity-value">1</span>
-                    <button class="quantity-btn">+</button>
-                </div>
-                <p class="item-total-price">Rp 178.990</p>
-                <button class="delete-btn"><i class="fas fa-trash-alt"></i></button>
-            </div>
+<footer class="checkout-footer hidden">
+    <div class="checkout-content">
+        <div class="select-all-footer">
+            <input type="checkbox" id="select-all-footer" class="select-all">
+            <label for="select-all-footer">All</label>
         </div>
-    </main>
-
-    <footer class="checkout-footer hidden">
-        <div class="checkout-content">
-            <div class="select-all-footer">
-                <input type="checkbox" id="select-all-footer" class="select-all">
-                <label for="select-all-footer">All</label>
-            </div>
-            <div class="total-summary">
-                <span id="item-count">0 Item(s)</span>
-                <span id="total-price">Rp 0</span>
-            </div>
-            <a href="#" class="checkout-btn">Checkout</a>
+        <div class="total-summary">
+            <span id="item-count">0 Item(s)</span>
+            <span id="total-price">Rp 0</span>
         </div>
-    </footer>
+        <a href="#" class="checkout-btn">Checkout</a>
+    </div>
+</footer>
 
-    <script src="{{ asset('js/cart.js') }}"></script>
+<script src="{{ asset('js/cart.js') }}"></script>
 
 </body>
 </html>

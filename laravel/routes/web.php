@@ -38,13 +38,16 @@ Route::middleware(['auth'])->group(function () {
         return view('profile'); 
     })->name('profile');
 
-    // Route untuk Cart
-    Route::get('/cart', function () {
-        return view('cart');
-    })->name('cart'); 
+    // Wishlist
+    Route::post('/wishlist/toggle/{id}', [ProductController::class, 'toggleWishlist'])->name('wishlist.toggle');
+    Route::get('/wishlist', [ProductController::class, 'wishlist'])->name('wishlist');
+    Route::post('/wishlist/remove/{id}', [ProductController::class, 'removeFromWishlist'])->name('wishlist.remove');
 
-    // Route untuk Wishlist
-    Route::get('/wishlist', function () {
-        return view('wishlist');
-    })->name('wishlist');
+    // Cart
+    Route::post('/cart/add/{id}', [ProductController::class, 'addToCart'])->name('cart.add');
+    Route::post('/cart/remove/{id}', [ProductController::class, 'removeFromCart'])->name('cart.remove');
+    Route::get('/cart', [ProductController::class, 'cart'])->name('cart');
+    Route::post('/cart/update/{id}', [ProductController::class, 'updateCart'])->name('cart.update');
+
+
 });

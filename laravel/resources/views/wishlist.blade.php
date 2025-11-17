@@ -46,55 +46,38 @@
     <main class="wishlist-container">
         <h1>WISHLIST</h1>
         <div class="wishlist-items-list">
+        @foreach($products as $product)
             <div class="wishlist-item">
-                <img src="{{ asset('img/cart/gothic.jpg') }}" alt="GOTHIC STYLISH" class="item-image">
+                <img src="{{ asset($product->image_url) }}" class="item-image">
+
                 <div class="item-details">
-                    <h2 class="item-name">GOTHIC STYLISH</h2>
-                    <select name="color" class="item-options"><option value="black">Black</option></select>
+                    <h2 class="item-name">{{ $product->product_name }}</h2>
                 </div>
-                <p class="item-price">Rp 339.150</p>
+
+                <p class="item-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
+
                 <div class="item-actions">
-                    <a href="cart.html" class="action-btn" title="Add to Cart"><i class="fas fa-shopping-bag"></i></a>
-                    <a href="#" class="action-btn remove-btn" title="Remove"><i class="fas fa-trash-alt"></i></a>
+
+                    <form action="{{ route('cart.add', $product->productID) }}" method="POST">
+                        @csrf
+                        <button class="action-btn"><i class="fas fa-shopping-bag"></i></button>
+                    </form>
+
+                    <form action="{{ route('wishlist.toggle', $product->productID) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="wishlist-btn">
+                                @if(in_array($product->productID, $wishlist))
+                                    <i class="fas fa-heart" style="color:red;font-size:22px;"></i>
+                                @else
+                                    <i class="far fa-heart" style="font-size:22px;"></i>
+                                @endif
+                            </button>
+                        </form>
+
                 </div>
             </div>
-            <div class="wishlist-item">
-                <img src="{{ asset('img/cart/watch.jpg') }}" alt="1980'S GOBERT WATCH" class="item-image">
-                <div class="item-details">
-                    <h2 class="item-name">1980'S GOBERT WATCH</h2>
-                    <select name="color" class="item-options"><option value="black">Black</option></select>
-                </div>
-                <p class="item-price">Rp 201.540</p>
-                <div class="item-actions">
-                    <a href="cart.html" class="action-btn" title="Add to Cart"><i class="fas fa-shopping-bag"></i></a>
-                    <a href="#" class="action-btn remove-btn" title="Remove"><i class="fas fa-trash-alt"></i></a>
-                </div>
-            </div>
-            <div class="wishlist-item">
-                <img src="{{ asset('img/cart/skirt.jpg') }}" alt="FLARE SKIRTSY" class="item-image">
-                <div class="item-details">
-                    <h2 class="item-name">FLARE SKIRTSY</h2>
-                    <select name="color" class="item-options"><option value="black">Black</option></select>
-                </div>
-                <p class="item-price">Rp 178.990</p>
-                <div class="item-actions">
-                    <a href="cart.html" class="action-btn" title="Add to Cart"><i class="fas fa-shopping-bag"></i></a>
-                    <a href="#" class="action-btn remove-btn" title="Remove"><i class="fas fa-trash-alt"></i></a>
-                </div>
-            </div>
-            <div class="wishlist-item">
-                <img src="{{ asset('img/women/black_kebaya.jpg') }}" alt="Black Elegan" class="item-image">
-                <div class="item-details">
-                    <h2 class="item-name">Black Elegan</h2>
-                    <select name="color" class="item-options"><option value="black">Black</option></select>
-                </div>
-                <p class="item-price">Rp 439.999</p>
-                <div class="item-actions">
-                    <a href="cart.html" class="action-btn" title="Add to Cart"><i class="fas fa-shopping-bag"></i></a>
-                    <a href="#" class="action-btn remove-btn" title="Remove"><i class="fas fa-trash-alt"></i></a>
-                </div>
-            </div>
-        </div>
+        @endforeach
+    </div>
     </main>
     
     <script src="{{ asset('js/wishlist.js') }}"></script>
