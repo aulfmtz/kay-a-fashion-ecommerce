@@ -27,6 +27,7 @@ class ProductController extends Controller
                     ->leftJoin('sub_category', 'product.subCategoryID', '=', 'sub_category.subCategoryID')
                     ->select('product.*', 'category.category_name', 'sub_category.subCategory_name')
                     ->where('product.categoryID', 1)
+                    ->orderBy('productID', 'DESC')
                     ->get();
 
         return view('women', compact('products', 'wishlist'));
@@ -40,6 +41,7 @@ class ProductController extends Controller
                     ->leftJoin('sub_category', 'product.subCategoryID', '=', 'sub_category.subCategoryID')
                     ->select('product.*', 'category.category_name', 'sub_category.subCategory_name')
                     ->where('product.categoryID', 2)
+                    ->orderBy('productID', 'DESC')
                     ->get();
 
         return view('men', compact('products', 'wishlist'));
@@ -53,6 +55,7 @@ class ProductController extends Controller
                     ->leftJoin('sub_category', 'product.subCategoryID', '=', 'sub_category.subCategoryID')
                     ->select('product.*', 'category.category_name', 'sub_category.subCategory_name')
                     ->where('product.categoryID', 3) 
+                    ->orderBy('productID', 'DESC')
                     ->get();
 
         return view('accessories', compact('products', 'wishlist'));
@@ -75,7 +78,7 @@ class ProductController extends Controller
         $wishlist = json_decode($request->cookie('wishlist', '[]'), true);
         $products = DB::table('product')
                     ->inRandomOrder()
-                    ->limit(10)
+                    ->limit(20)
                     ->get();
 
         return view('dashboard', compact('products', 'wishlist'));

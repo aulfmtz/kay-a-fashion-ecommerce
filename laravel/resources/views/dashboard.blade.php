@@ -3,16 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
     <link rel="stylesheet" href="{{ asset('css/header.css') }}">
     <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
     <link rel="stylesheet" href="{{ asset('css/category.css') }}">
-    
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    
     <title>KAY-A Fashion</title>
 </head>
 <body>
@@ -30,15 +27,12 @@
             </nav>
             <div class="icons">
                 <a href="#"><i class="fas fa-search"></i></a> 
-                
                 @auth 
                     <a href="{{ route('profile') }}" title="Profile"><i class="fas fa-user"></i></a>
                 @else
                     <a href="{{ route('login') }}" title="Login"><i class="fas fa-user"></i></a>
                 @endauth
-                
                 <a href="{{ route('wishlist') }}"><i class="fas fa-heart"></i></a>
-                
                 <a href="{{ route('cart') }}"><i class="fas fa-shopping-bag"></i></a>
             </div>
         </div>
@@ -49,10 +43,19 @@
             <a href="#" class="cta-button">out now</a>
             <p>Effortless style for<br>every breeze</p>
         </div>
+        <div class="hero-carousel">
+            <div class="hero-carousel-container">
+                <div class="hero-carousel-slide" style="background-image: url('{{ asset('img/cover/dashboard-cover.jpg') }}'); background-position: center 50%;"></div>
+                <div class="hero-carousel-slide" style="background-image: url('{{ asset('img/cover/dashboard-cover-1.jpg') }}'); background-position: center 50%;"></div>
+                <div class="hero-carousel-slide" style="background-image: url('{{ asset('img/cover/dashboard-cover-2.jpg') }}'); background-position: center 50%;"></div>
+                <div class="hero-carousel-slide" style="background-image: url('{{ asset('img/cover/dashboard-cover-3.jpg') }}'); background-position: center 50%;"></div>
+            </div>
+        </div>
+        <button class="hero-prev" onclick="changeSlide(-1)">&#10094;</button>
+        <button class="hero-next" onclick="changeSlide(1)">&#10095;</button>
     </main>
-     <section class="product-section">
+    <section class="product-section">
         <div class="product-grid">
-            {{-- Loop produk dari database --}}
             @foreach($products as $product)
             <div class="product-card">
                 <a href="{{ route('product.show', $product->productID) }}" class="product-link">
@@ -62,13 +65,56 @@
                             <p class="product-name">{{ $product->product_name }}</p>
                             <p class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
                         </div>
-                        
                     </div>
                 </a>
             </div>
             @endforeach
         </div>
     </section>
+    <script>
+        let slideIndex = 0; 
+        let slides;
+        let carouselContainer;
+        let slideInterval;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            slides = document.querySelectorAll('.hero-carousel-slide');
+            carouselContainer = document.querySelector('.hero-carousel-container');
+            if (slides.length > 0) {
+                updateCarousel();
+                startAutoSlide();
+            }
+        });
 
+        function updateCarousel() {
+            const offset = -slideIndex * 100; 
+            carouselContainer.style.transform = `translateX(${offset}%)`;
+        }
+
+        function startAutoSlide() {
+            clearInterval(slideInterval); 
+            slideInterval = setInterval(() => {
+                slideIndex++;
+                if (slideIndex >= slides.length) {
+                    slideIndex = 0; 
+                }
+                updateCarousel();
+            }, 5000);
+        }
+        
+        function changeSlide(n) {
+            startAutoSlide();
+            
+            slideIndex += n;
+            
+            if (slideIndex >= slides.length) {
+                slideIndex = 0;
+            } else if (slideIndex < 0) {
+                slideIndex = slides.length - 1;
+            }
+            
+            updateCarousel();
+        }
+    </script>
 </body>
 </html>

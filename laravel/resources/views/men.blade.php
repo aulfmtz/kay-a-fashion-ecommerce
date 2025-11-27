@@ -31,16 +31,13 @@
                 @else
                     <a href="{{ route('login') }}" title="Login"><i class="fas fa-user"></i></a>
                 @endauth
-                
                 <a href="{{ route('wishlist') }}"><i class="fas fa-heart"></i></a>
                 <a href="{{ route('cart') }}"><i class="fas fa-shopping-bag"></i></a>
             </div>
         </div>
     </header>
 
-    <section class="banner" 
-        style="background-image: url('{{ asset('img/cover/men-cover.JPG') }}');
-        background-position: center 35%;">
+    <section class="banner">
         <div class="banner-text-container">
             <div class="banner-text-left">
                 <h1>MEN'S<br>COLLECTION</h1>
@@ -49,11 +46,20 @@
                 <p>Effortless style<br>for every breeze</p>
             </div>
         </div>
+        <div class="carousel">
+            <div class="carousel-container">
+                <div class="carousel-slide" style="background-image: url('{{ asset('img/cover/men-cover-3.jpg') }}'); background-position: center 50%;"></div>
+                <div class="carousel-slide" style="background-image: url('{{ asset('img/cover/men-cover-1.jpg') }}'); background-position: center 50%;"></div>
+                <div class="carousel-slide" style="background-image: url('{{ asset('img/cover/men-cover-2.jpg') }}'); background-position: center 50%;"></div>
+                <div class="carousel-slide" style="background-image: url('{{ asset('img/cover/men-cover-4.jpg') }}'); background-position: center 50%;"></div>
+            </div>
+        </div>
+        <button class="prev" onclick="changeSlide(-1)">&#10094;</button>
+        <button class="next" onclick="changeSlide(1)">&#10095;</button>
     </section>
 
     <section class="product-section">
         <div class="product-grid">
-            {{-- Loop produk dari database --}}
             @foreach($products as $product)
             <div class="product-card">
                 <a href="{{ route('product.show', $product->productID) }}" class="product-link">
@@ -79,5 +85,50 @@
             @endforeach
         </div>
     </section>
+    <script>
+        let slideIndex = 0; 
+        let slides;
+        let carouselContainer;
+        let slideInterval;
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            slides = document.querySelectorAll('.carousel-slide');
+            carouselContainer = document.querySelector('.carousel-container');
+            if (slides.length > 0) {
+                updateCarousel();
+                startAutoSlide();
+            }
+        });
+
+        function updateCarousel() {
+            const offset = -slideIndex * 100; 
+            carouselContainer.style.transform = `translateX(${offset}%)`;
+        }
+
+        function startAutoSlide() {
+            clearInterval(slideInterval); 
+            slideInterval = setInterval(() => {
+                slideIndex++;
+                if (slideIndex >= slides.length) {
+                    slideIndex = 0; 
+                }
+                updateCarousel();
+            }, 5000);
+        }
+        
+        function changeSlide(n) {
+            startAutoSlide();
+            
+            slideIndex += n;
+            
+            if (slideIndex >= slides.length) {
+                slideIndex = 0;
+            } else if (slideIndex < 0) {
+                slideIndex = slides.length - 1;
+            }
+            
+            updateCarousel();
+        }
+    </script>
 </body>
 </html>
