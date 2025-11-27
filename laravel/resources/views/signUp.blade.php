@@ -56,16 +56,32 @@
                 </div>
             @endif
 
-            <input type="text" id="firstname" name="firstname" placeholder="First Name" class="firstname-input">
-            <input type="text" id="lastname" name="lastname" placeholder="Last Name" class="lastname-input">
+            <input type="text" id="firstname" name="firstname" placeholder="First Name" class="firstname-input" required>
+            <input type="text" id="lastname" name="lastname" placeholder="Last Name" class="lastname-input" required>
+            <input type="email" id="email" name="email" placeholder="E-mail" class="email-input" required>
 
-            <input type="email" id="email" name="email" placeholder="E-mail" class="email-input">
-            <input type="password" id="password" name="password" placeholder="Password">
-            <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Confirm Password" required>
-            <input type="tel" id="phone" name="phone" placeholder="Phone" class="phone-input">
+            <div class="password-container">
+                <input type="password" id="password" name="password" placeholder="Password" required>
+                <button type="button" class="toggle-password" data-target="password">
+                    <i class="far fa-eye"></i>
+                </button>
+                <small id="password-feedback" class="feedback-message"></small>
+            </div>
+            <div class="password-container">
+                <input type="password" id="password_confirmation" name="password_confirmation" placeholder="Confirm Password" required>
+                <button type="button" class="toggle-password" data-target="password_confirmation">
+                    <i class="far fa-eye"></i>
+                </button>
+                <small id="confirm-feedback" class="feedback-message"></small>
+            </div>
+
+            <div class="input-group-custom">
+                <input type="tel" id="phone" name="phone" placeholder="Phone" class="phone-input" value="{{ old('phone') }}" required>
+                <small id="phone-feedback" class="feedback-message"></small>
+            </div>
             <textarea id="address" name="address" placeholder="Address" class="address-input" rows="3" required>{{ old('address') }}</textarea>
             
-            <button type="submit">Sign Up</button>
+            <button type="submit" id="signup-button">Sign Up</button>
         </form>
         
         <p class="login-link">Already have an account? <a href="{{ route('login') }}">Log In</a></p>

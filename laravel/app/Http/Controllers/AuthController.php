@@ -7,26 +7,25 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Password;
 
 class AuthController extends Controller
 {
     //------ SIGN UP
-    public function showRegistrationForm()
-    {
+    public function showRegistrationForm() {
         if (Auth::check()) {
             return redirect()->route('dashboard');
         }
         return view('signUp');
     }
 
-    public function register(Request $request)
-    {
+    public function register(Request $request) {
         $request->validate([
             'firstname' => 'required|string|max:255',
             'lastname' => 'required|string|max:255',
             'email' => 'required|string|email|max:50|unique:user,email', 
             'password' => 'required|string|min:8|max:16|confirmed', 
-            'phone' => 'required|string|max:13',
+            'phone' => 'required|numeric|digits_between:10,15',
             'address' => 'required|string|max:100'//tidak ada di form Anda, kita biarkan kosong/default
         ]);
 
@@ -44,22 +43,22 @@ class AuthController extends Controller
     }
 
     // --- LOGIN LOGIC ---
-    public function showLoginForm()
-    {
+    public function showLoginForm() {
         if (Auth::check()) {
             return redirect()->route('dashboard');
         }
         return view('login');
     }
 
-    public function login(Request $request)
-    {
+    public function login(Request $request) {
         $credentials = $request->validate([
             'email' => 'required|email|max:50',
             'password' => 'required|string',
         ]);
 
-        if (Auth::attempt($credentials, $request->boolean('remember'))) { // 'remember' optional
+        $remember = $request->boolean('remember');
+
+        if (Auth::attempt($credentials, $remember)) {
             $request->session()->regenerate();
 
             return redirect()->intended(route('dashboard'))->with('success', 'Login berhasil!');
@@ -68,6 +67,53 @@ class AuthController extends Controller
         throw ValidationException::withMessages([
             'email' => ['Email atau password salah.'],
         ]);
+    }
+
+    // --- FORGOT PASSWORD LOGIC ---
+    public function showForgotPasswordForm(){
+        return view('auth.forgot-password');
+    }
+
+    public function sendResetLink(Request $request) {
+        $request->validate(['email' => 'required|email']);
+
+        $status = Password::sendResetLink($request->only('email'));
+
+        if ($status === Password::RESET_LINK_SENT) {
+            return back()->with('status', __($status)); // Pesan sukses bawaan Laravel
+        }
+        return back()->withErrors(['email' => __($status)]);
+    }
+
+    public function showResetPasswordForm(Request $request, $token = null) {
+        return view('auth.reset-password', ['token' => $token, 'email' => $request->email]);
+    }
+
+    public function resetPassword(Request $request){
+        $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $status = Password::reset(
+            $request->only('email', 'password', 'password_confirmation', 'token'),
+            function ($user, $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password) // Hash password baru
+                ])->setRememberToken(Str::random(60));
+
+                $user->save();
+
+                event(new \Illuminate\Auth\Events\PasswordReset($user));
+            }
+        );
+
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()->route('login')->with('status', __($status));
+        }
+
+        return back()->withErrors(['email' => [__($status)]]);
     }
 
     // --- LOGOUT LOGIC ---

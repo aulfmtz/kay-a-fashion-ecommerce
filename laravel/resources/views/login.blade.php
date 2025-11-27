@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> <!--buat icon-->
+    <!-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"> -->
     <title>LogIn Page</title>
 </head>
 <body>
@@ -45,21 +46,36 @@
         <p class="subtitle">Enter your email and password to login</p>
         
         <form method="POST" action="{{ url('/login') }}">
-            @csrf @if ($errors->any())
-                <div style="color: red; margin-bottom: 10px;">
-                    <ul>
-                        <li>{{ $errors->first('email') }}</li>
-                    </ul>
+            @csrf 
+            @if ($errors->any())
+                <div class="error-alert">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>{{ $errors->first() }}</span>
+                </div>
+            @endif
+            
+            @if (session('status'))
+                <div class="success-alert">
+                    <i class="fas fa-check-circle"></i>
+                    <span>{{ session('status') }}</span>
                 </div>
             @endif
 
             <input type="email" id="email" name="email" placeholder="E-mail" class="email-input">
-            <input type="password" id="password" name="password" placeholder="Password">
+             <div class="password-container">
+                <input type="password" id="password" name="password" placeholder="Password" required>
+                <button type="button" class="toggle-password" data-target="password">
+                    <i class="far fa-eye"></i>
+                </button>
+            </div>
             
-            <p id="message"></p>
-
-            <div class="forgot-password">
-                <a href="#">Forgot Password?</a>
+            <div class="login-options">
+                <label class="remember-me">
+                    <input type="checkbox" name="remember">
+                    <span>Remember me</span>
+                </label>
+                
+                <a href="{{ route('password.request') }}" class="forgot-link">Forgot Password?</a>
             </div>
             
             <button type="submit">Log in</button>
