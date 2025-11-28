@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Auth; // <-- 🎯 TAMBAHKAN BARIS INI 🎯
+use App\Models\Wishlist;
+use App\Models\Product;
+use App\Models\Cart;
 
 /**
  * Helper function untuk meratakan array (digunakan untuk memproses cookie wishlist)
@@ -122,62 +126,74 @@ class ProductController extends Controller
     // =======================================================
     // 2. WISHLIST ACTIONS (toggleWishlist) - DILENGKAPI UNTUK AJAX
     // =======================================================
-    public function toggleWishlist($id, Request $request){
-        $wishlist = json_decode($request->cookie('wishlist', '[]'), true);
-
-        if (!is_array($wishlist)) {
-            $wishlist = [];
+    public function toggleWishlist($id, Request $request)
+    {
+        // Pastikan user login
+        if (!Auth::check()) {
+            return $request->wantsJson() 
+                ? Response::json(['error' => 'Unauthorized'], 401)
+                : redirect()->route('login');
         }
-
-        $wishlist = array_flatten($wishlist);
+        
+        $userId = Auth::id(); 
+        $productId = (int) $id; 
         $action = '';
 
-        if (in_array((int)$id, $wishlist)) {
-            // Hapus dari wishlist
-            $wishlist = array_filter($wishlist, fn($item) => $item != $id);
+        // Cari item wishlist di tabel 'wishlist' yang terkait dengan USER INI
+        $wishlistItem = Wishlist::where('userID', $userId)
+                            ->where('productID', $productId)
+                            ->first();
+
+        if ($wishlistItem) {
+            // Hapus (memastikan hanya user ini yang bisa menghapus itemnya)
+            $wishlistItem->delete();
             $action = 'removed';
         } else {
-            // Tambahkan ke wishlist
-            $wishlist[] = (int)$id; 
+            // Tambahkan ke tabel 'wishlist'
+            Wishlist::create([
+                'userID' => $userId, // INI yang mengaitkan ke user
+                'productID' => $productId,
+            ]);
             $action = 'added';
         }
 
-        // Encode kembali dan buat cookie baru
-        $newWishlistCookie = cookie(
-            'wishlist',
-            json_encode(array_values($wishlist)),
-            60 * 24 * 7 // 7 hari
-        );
-        
-        // Jika request datang dari AJAX (wantsJson), kembalikan JSON
+        // Response
         if ($request->wantsJson()) {
             return Response::json([
                 'success' => true, 
                 'action' => $action, 
                 'isWishlisted' => ($action === 'added'),
-            ])->withCookie($newWishlistCookie);
+            ]);
         }
-
-        // Jika bukan AJAX, redirect kembali (untuk tombol di halaman kategori)
-        return back()->withCookie($newWishlistCookie);
+        return back();
     }
     
-    public function wishlist(Request $request){
-        $wishlist = json_decode($request->cookie('wishlist', '[]'), true);
-        if (!is_array($wishlist)) $wishlist = [];
-        $wishlist = array_flatten($wishlist);
-
-        if (empty($wishlist)) {
-            $products = collect([]); // Gunakan collect() untuk array kosong yang kompatibel
-        } else {
-            $products = DB::table('product')
-                        ->whereIn('productID', $wishlist)
-                        ->get();
+    public function wishlist(Request $request)
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login');
         }
 
-        return view('wishlist', compact('products', 'wishlist'));
-    }
+        $userId = Auth::id();
 
+        // 1. Ambil semua ID produk dari tabel 'wishlist' untuk user ini
+        $wishlistProductIds = Wishlist::where('userID', $userId)
+                                    ->pluck('productID')
+                                    ->toArray(); 
+
+        // 2. Ambil detail produk yang sesuai
+        if (empty($wishlistProductIds)) {
+            $products = collect([]);
+        } else {
+            // Menggunakan Model Product (asumsi terhubung ke tabel 'product')
+            $products = Product::whereIn('productID', $wishlistProductIds)->get();
+        }
+        
+        return view('wishlist', [
+            'products' => $products, 
+            'wishlist' => $wishlistProductIds 
+        ]);
+    }
     public function removeFromWishlist($id, Request $request){
         $wishlist = json_decode($request->cookie('wishlist', '[]'), true);
         if (!is_array($wishlist)) $wishlist = [];
@@ -195,35 +211,35 @@ class ProductController extends Controller
     // =======================================================
     // 3. CART ACTIONS (addToCart) - DILENGKAPI UNTUK KUANTITAS
     // =======================================================
-    public function addToCart($id, Request $request) // Tambahkan $request di sini
+    public function addToCart(Request $request, $id)
     {
-        $cart = session()->get('cart', []);
+        if (!Auth::check()) {
+            return back()->with('error', 'Silakan login untuk menambahkan item ke keranjang.');
+        }
+        
+        $userId = Auth::id(); 
+        $productId = (int) $id; 
+        $quantity = $request->input('quantity', 1); 
 
-        // Ambil kuantitas dari request (default 1 jika tidak ada/dari form kategori)
-        $quantityToAdd = $request->input('quantity', 1); 
-        $quantityToAdd = max(1, (int)$quantityToAdd); // Pastikan minimal 1 dan tipe integer
+        // Cari Cart Item di tabel 'cart' yang terkait dengan USER INI
+        $cartItem = Cart::where('userID', $userId)
+                        ->where('productID', $productId)
+                        ->first();
 
-        $product = DB::table('product')->where('productID', $id)->first();
-
-        if (!$product) return back()->with('error', 'Produk tidak ditemukan.');
-
-        if (isset($cart[$id])) {
-            // Jika produk sudah ada, tambahkan kuantitasnya
-            $cart[$id]['quantity'] += $quantityToAdd;
+        if ($cartItem) {
+            // Jika sudah ada, tambahkan quantity
+            $cartItem->quantity += $quantity;
+            $cartItem->save();
         } else {
-            // Jika produk belum ada, tambahkan produk baru
-            $cart[$id] = [
-                'id' => $id,
-                'name' => $product->product_name,
-                'price' => $product->price,
-                'image' => $product->image_url,
-                'quantity' => $quantityToAdd,
-            ];
+            // Jika belum ada, buat item baru
+            Cart::create([
+                'userID' => $userId, // INI yang mengaitkan ke user
+                'productID' => $productId,
+                'quantity' => $quantity,
+            ]);
         }
 
-        session()->put('cart', $cart);
-
-        return back()->with('success', $quantityToAdd . 'x ' . $product->product_name . ' telah ditambahkan ke keranjang!');
+        return back()->with('success', 'Produk berhasil ditambahkan ke keranjang.');
     }
 
     
@@ -241,23 +257,26 @@ class ProductController extends Controller
 
     public function cart(Request $request)
     {
-        $cart = session()->get('cart', []);
-
-        if (!is_array($cart)) $cart = [];
-
-        $cartIDs = array_keys($cart);
-
-        if (empty($cartIDs)) {
-            $products = [];
-        } else {
-            $products = DB::table('product')
-                        ->whereIn('productID', $cartIDs)
-                        ->get();
+        if (!Auth::check()) {
+            return redirect()->route('login');
         }
+
+        $userId = Auth::id();
+        
+        // Ambil semua item cart (termasuk quantity) user ini dari tabel 'cart'
+        $cartItems = Cart::where('userID', $userId)->get();
+
+        $productIds = $cartItems->pluck('productID')->toArray();
+        
+        // Ambil detail produk
+        $products = Product::whereIn('productID', $productIds)->get();
+
+        // Buat mapping: productID => Cart Item Object (untuk akses quantity cepat di view)
+        $cartMap = $cartItems->keyBy('productID'); 
 
         return view('cart', [
             'products' => $products,
-            'cart' => $cart
+            'cartMap' => $cartMap, // Kirim map quantity/item cart
         ]);
     }
 
