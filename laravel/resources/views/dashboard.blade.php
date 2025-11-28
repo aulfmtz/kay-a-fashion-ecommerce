@@ -16,14 +16,14 @@
     @include('header')
     <main class="hero-section">
         <div class="hero-content">
-            <h1>SEPTEMBER'S<br>COLLECTION</h1>
+            <h1>DECEMBER'S<br>COLLECTION</h1>
             <a href="#" class="cta-button">out now</a>
             <p>Effortless style for<br>every breeze</p>
         </div>
         <div class="hero-carousel">
             <div class="hero-carousel-container">
-                <div class="hero-carousel-slide" style="background-image: url('{{ asset('img/cover/dashboard-cover.jpg') }}'); background-position: center 50%;"></div>
                 <div class="hero-carousel-slide" style="background-image: url('{{ asset('img/cover/dashboard-cover-1.jpg') }}'); background-position: center 50%;"></div>
+                <div class="hero-carousel-slide" style="background-image: url('{{ asset('img/cover/dashboard-cover.jpg') }}'); background-position: center 50%;"></div>
                 <div class="hero-carousel-slide" style="background-image: url('{{ asset('img/cover/dashboard-cover-2.jpg') }}'); background-position: center 50%;"></div>
                 <div class="hero-carousel-slide" style="background-image: url('{{ asset('img/cover/dashboard-cover-3.jpg') }}'); background-position: center 50%;"></div>
             </div>

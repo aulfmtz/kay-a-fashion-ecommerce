@@ -22,11 +22,15 @@
         <div class="wishlist-items-list">
         @foreach($products as $product)
             <div class="wishlist-item">
+                <a href="{{ route('product.show', $product->productID) }}" class="product-link item-image-link">
                 <img src="{{ asset($product->image_url) }}" class="item-image">
+            </a>
 
-                <div class="item-details">
+            <div class="item-details">
+                <a href="{{ route('product.show', $product->productID) }}" class="product-link">
                     <h2 class="item-name">{{ $product->product_name }}</h2>
-                </div>
+                </a>
+            </div>
 
                 <p class="item-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
 

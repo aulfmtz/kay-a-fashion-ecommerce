@@ -4,6 +4,10 @@
     padding: 20px;
 }
 
+.wishlist-item .product-link {
+    text-decoration: none; 
+}
+
 .wishlist-container h1 {
     font-family: 'Playfair Display', serif;
     font-size: 48px;
@@ -35,6 +39,8 @@
     font-size: 16px;
     font-weight: 500;
     margin: 0 0 10px 0;
+    color: #000; 
+    cursor: pointer; 
 }
 
 .item-options {
