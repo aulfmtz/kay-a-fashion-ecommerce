@@ -115,7 +115,7 @@ body {
     border: 1px solid #ddd;
     border-radius: 5px;
     font-size: 1em;
-    -moz-appearance: textfield; /* Remove number input arrows for Firefox */
+    -moz-appearance: textfield; 
 }
 
 .quantity-selector input::-webkit-outer-spin-button,
