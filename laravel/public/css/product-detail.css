@@ -116,6 +116,8 @@ z
     border-radius: 5px;
     font-size: 1em;
     -moz-appearance: textfield; 
+    -webkit-appearance: none;
+    appearance: none;
 }
 
 .quantity-selector input::-webkit-outer-spin-button,
