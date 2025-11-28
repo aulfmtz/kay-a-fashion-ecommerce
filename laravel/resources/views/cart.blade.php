@@ -15,34 +15,7 @@
     <title>My Cart - KAY-A</title>
 </head>
 <body>
-
-<header>
-    <div class="container">
-        <div class="logo">
-            <a href="{{ route('dashboard') }}">KAY-A</a>
-        </div>
-        <nav class="navigation">
-            <ul>
-                <li><a href="{{ route('women') }}">Women</a></li>
-                <li><a href="{{ route('men') }}">Men</a></li>
-                <li><a href="{{ route('accessories') }}">Accessories</a></li>
-            </ul>
-        </nav>
-        <div class="icons">
-            <a href="#"><i class="fas fa-search"></i></a>
-            
-            @auth 
-                <a href="{{ route('profile') }}"><i class="fas fa-user"></i></a>
-            @else
-                <a href="{{ route('login') }}"><i class="fas fa-user"></i></a>
-            @endauth
-            
-            <a href="{{ route('wishlist') }}"><i class="fas fa-heart"></i></a>
-            <a href="{{ route('cart') }}"><i class="fas fa-shopping-bag"></i></a>
-        </div>
-    </div>
-</header>
-
+@include('header')
 <main class="cart-container">
     <h1>MY CART</h1>
 

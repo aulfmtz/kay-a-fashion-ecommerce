@@ -38,6 +38,9 @@ Route::get('/accessories', [ProductController::class, 'accessories'])->name('acc
 
 Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
 
+// Pencarian
+Route::get('/search', [ProductController::class, 'search'])->name('search');
+
 // --- ROUTE TERPROTEKSI (Membutuhkan Login) ---
 Route::middleware(['auth'])->group(function () {
     
@@ -55,4 +58,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/cart/remove/{id}', [ProductController::class, 'removeFromCart'])->name('cart.remove');
     Route::get('/cart', [ProductController::class, 'cart'])->name('cart');
     Route::post('/cart/update/{id}', [ProductController::class, 'updateCart'])->name('cart.update');
+
+    //Product Detail
+    Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
 });

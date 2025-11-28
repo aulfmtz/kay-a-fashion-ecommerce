@@ -45,8 +45,43 @@ header {
 
 .icons a {
     color: #000;
-    /* outline: #000; */
     text-decoration: none;
     margin-left: 20px;
     font-size: 18px;
+}
+
+/*untuk search box*/
+.search-container {
+    position: relative; 
+    display: inline-block;
+    margin-left: 20px; 
+}
+
+#search-form {
+    display: none;
+    position: absolute;
+    top: 50%; 
+    right: 35px;
+    transform: translateY(-50%);
+    z-index: 1000;
+}
+
+#search-form.active {
+    display: block;
+}
+
+#search-form input[type="search"] {
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px; 
+    width: 200px;
+    font-size: 14px;
+    box-shadow: 0 2px 3px rgba(0,0,0,0.1);
+    box-sizing: border-box;
+}
+
+#search-form input[type="search"]:focus {
+    outline: none;
+    border-color: #aaa;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.15); 
 }
