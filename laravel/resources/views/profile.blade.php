@@ -14,11 +14,11 @@
 </head>
 <body>
     
-   @include('header')
+    @include('header')
     @php
         $currentSection = request('section', 'account');
     @endphp
-   <main>
+    <main>
         <div class="profile-wrapper">
             
             @if(session('success'))
@@ -63,7 +63,7 @@
                     <div class="section-header">
                         <h2 class="section-title" style="margin-bottom:0;">Account Information</h2>
                         <div class="action-buttons">
-                            <a href="{{ route('profile', ['section' => 'edit_account']) }}" class="btn-action btn-edit">Edit</a>   
+                            <a href="{{ route('profile', ['section' => 'edit_account']) }}" class="btn-action btn-edit">Edit</a> 	
                             <form action="{{ route('profile.delete') }}" method="POST" onsubmit="return confirm('Are you sure you want to delete your account?');">
                                 @csrf
                                 @method('DELETE')
@@ -175,21 +175,92 @@
                                     <th>Date</th>
                                     <th>Status</th>
                                     <th>Total Amount</th>
+                                    <th style="width: 140px;">Action</th>
+                                    <th></th> {{-- KOLOM IKON TOGGLE PALING KANAN --}}
                                 </tr>
                             </thead>
                             <tbody>
                                 @foreach($orders as $order)
-                                <tr>
+                                <tr class="order-main-row" data-order-id="{{ $order->orderID }}">
                                     <td>#{{ $order->orderID }}</td>
                                     <td>{{ date('d M Y', strtotime($order->order_date)) }}</td>
                                     <td>
-                                        <span style="padding: 5px 10px; border-radius: 4px; font-size: 12px; 
-                                            background-color: {{ $order->status == 'Completed' ? '#d4edda' : ($order->status == 'Pending' ? '#fff3cd' : '#f8d7da') }};
-                                            color: {{ $order->status == 'Completed' ? '#155724' : ($order->status == 'Pending' ? '#856404' : '#721c24') }};">
+                                        <span class="status-badge" style="
+                                            background-color: {{ $order->status == 'Sudah diterima' ? '#d4edda' : ($order->status == 'Sudah dibayar' ? '#cce5ff' : ($order->status == 'Pending' ? '#fff3cd' : '#f8d7da')) }};
+                                            color: {{ $order->status == 'Sudah diterima' ? '#155724' : ($order->status == 'Sudah dibayar' ? '#004085' : ($order->status == 'Pending' ? '#856404' : '#721c24')) }};
+                                            font-weight: 600;">
                                             {{ $order->status }}
                                         </span>
                                     </td>
                                     <td>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
+                                    
+                                    {{-- KOLOM AKSI --}}
+                                    <td>
+                                        @if($order->status == 'Pending')
+                                            <form action="{{ route('order.update.status', $order->orderID) }}" method="POST">
+                                                @csrf
+                                                <input type="hidden" name="new_status" value="Sudah dibayar">
+                                                <button type="submit" class="btn-order-action btn-pay">Sudah Bayar</button>
+                                            </form>
+                                        @elseif($order->status == 'Sudah dibayar')
+                                            <form action="{{ route('order.update.status', $order->orderID) }}" method="POST">
+                                                @csrf
+                                                <input type="hidden" name="new_status" value="Sudah diterima">
+                                                <button type="submit" class="btn-order-action btn-receive">Sudah Diterima</button>
+                                            </form>
+                                        @elseif($order->status == 'Sudah diterima' || $order->status == 'Completed' || $order->status == 'Delivered')
+                                            <button type="button" class="btn-order-action btn-disabled" disabled>Selesai</button>
+                                        @else
+                                            <button type="button" class="btn-order-action btn-disabled" disabled>No Action</button>
+                                        @endif
+                                    </td>
+                                    
+                                    {{-- PENGATURAN IKON TOGGLE DI KOLOM PALING KANAN --}}
+                                    <td style="width: 20px;">
+                                        <i class="fas fa-chevron-down toggle-detail" style="cursor: pointer;"></i>
+                                    </td>
+                                </tr>
+
+                                {{-- BARIS DETAIL YANG TERSEMBUNYI (Order Summary Style) --}}
+                                <tr class="order-detail-row" id="detail-{{ $order->orderID }}">
+                                    <td colspan="6">
+                                        <div class="detail-content-summary">
+                                            <h2 class="section-title" style="margin-top:0; border-bottom: none; padding-bottom: 0;">ORDER SUMMARY</h2>
+                                            
+                                            <div class="items-scroll" style="max-height: 300px; overflow-y: auto; margin-bottom: 20px;">
+                                                @php $currentSubtotal = 0; @endphp
+                                                @foreach($order->items ?? [] as $item)
+                                                <div class="item-preview">
+                                                    <img src="{{ asset($item->image_url ?? '') }}" alt="{{ $item->product_name ?? 'Item' }}">
+                                                    <div class="item-info">
+                                                        <h4 style="margin: 0;">{{ $item->product_name ?? 'Product Detail Missing' }}</h4>
+                                                        @php 
+                                                            $price = $item->price ?? 0;
+                                                            $qty = $item->quantity ?? 0;
+                                                            $subtotal = $price * $qty;
+                                                            $currentSubtotal += $subtotal; 
+                                                        @endphp
+                                                        <p style="margin: 5px 0 0;">{{ $qty }} x Rp {{ number_format($price, 0, ',', '.') }}</p>
+                                                    </div>
+                                                </div>
+                                                @endforeach
+                                            </div>
+                                            
+                                            <div class="summary-row">
+                                                <span>Subtotal</span>
+                                                <span>Rp {{ number_format($currentSubtotal, 0, ',', '.') }}</span>
+                                            </div>
+                                            <div class="summary-row">
+                                                <span>Shipping</span>
+                                                <span>To be calculated</span>
+                                            </div>
+                                            <div class="summary-row total">
+                                                <span>Total</span>
+                                                <span>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
+                                            </div>
+                                            
+                                        </div>
+                                    </td>
                                 </tr>
                                 @endforeach
                             </tbody>
@@ -201,5 +272,29 @@
         </div>
     </main>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleIcons = document.querySelectorAll('.toggle-detail');
+
+            toggleIcons.forEach(icon => {
+                icon.addEventListener('click', () => {
+                    const row = icon.closest('.order-main-row');
+                    if (!row) return;
+
+                    const orderId = row.dataset.orderId;
+                    const detailRow = document.getElementById(`detail-${orderId}`);
+
+                    if (detailRow) {
+                        // Toggle visibility of the detail row
+                        const isVisible = detailRow.style.display === 'table-row';
+                        detailRow.style.display = isVisible ? 'none' : 'table-row';
+                        
+                        // Rotate icon for visual feedback
+                        icon.style.transform = isVisible ? 'rotate(0deg)' : 'rotate(180deg)';
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 </html>

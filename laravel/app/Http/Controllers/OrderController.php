@@ -11,22 +11,93 @@ use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Shipping;
 use App\Models\Product;
+use Illuminate\Support\Collection;
 
 class OrderController extends Controller
 {
+    // Fungsi baru untuk mengembalikan data order history ke AuthController
+    public function getOrderHistoryData()
+    {
+        if (!Auth::check()) {
+            return ['orders' => collect([])];
+        }
+        $userID = Auth::id();
+
+        // 1. Ambil data pesanan utama
+        $orders = DB::table('order')
+                    ->where('userID', $userID)
+                    ->orderBy('order_date', 'DESC')
+                    ->get();
+
+        $orderIDs = $orders->pluck('orderID')->toArray();
+        
+        // 2. Ambil semua item pesanan dan detail produk (join order_item dan product)
+        $orderItems = DB::table('order_items')
+                        ->join('product', 'order_items.productID', '=', 'product.productID')
+                        ->select('order_items.*', 'product.product_name', 'product.image_url')
+                        ->whereIn('order_items.orderID', $orderIDs)
+                        ->get()
+                        ->groupBy('orderID'); 
+
+        // 3. Gabungkan item ke dalam objek order
+        foreach ($orders as $order) {
+            $order->items = $orderItems[$order->orderID] ?? collect([]);
+        }
+
+        return ['orders' => $orders];
+    }
+    
+    // Fungsi untuk memperbarui status pesanan (Sudah dibayar/Sudah diterima)
+    public function updateOrderStatus($orderID, Request $request)
+    {
+        if (!Auth::check()) {
+            return back()->with('error', 'Anda harus login.');
+        }
+        $userID = Auth::id();
+        $newStatus = $request->input('new_status');
+
+        $order = DB::table('order')
+                    ->where('orderID', $orderID)
+                    ->where('userID', $userID)
+                    ->first();
+
+        if (!$order) {
+            return back()->with('error', 'Pesanan tidak ditemukan.');
+        }
+
+        $validUpdate = false;
+        $successMessage = 'Status pesanan berhasil diperbarui.';
+        
+        if ($newStatus == 'Sudah dibayar' && $order->status == 'Pending') {
+            $validUpdate = true;
+            $successMessage = 'Pesanan #'.$orderID.' dikonfirmasi. Status: Sudah Dibayar.';
+        } elseif ($newStatus == 'Sudah diterima' && $order->status == 'Sudah dibayar') {
+            $validUpdate = true;
+            $successMessage = 'Pesanan #'.$orderID.' telah selesai (Sudah Diterima).';
+        }
+
+        if ($validUpdate) {
+            DB::table('order')
+              ->where('orderID', $orderID)
+              ->update(['status' => $newStatus]);
+                              
+            return back()->with('success', $successMessage);
+        }
+
+        return back()->with('error', 'Aksi tidak valid atau status pesanan belum siap diperbarui.');
+    }
+
     // 1. Tampilkan Halaman Checkout
     public function checkout()
     {
         $user = Auth::user();
         
-        // Ambil item dari keranjang
         $cartItems = Cart::where('userID', $user->userID)->get();
 
         if ($cartItems->isEmpty()) {
             return redirect()->route('cart')->with('error', 'Keranjang belanja Anda kosong.');
         }
 
-        // Hitung total dan ambil detail produk
         $totalAmount = 0;
         $itemsDetails = [];
 
@@ -52,15 +123,12 @@ class OrderController extends Controller
     {
         $user = Auth::user();
         
-        // Validasi input
         $request->validate([
             'shipping_address' => 'required|string',
             'payment_method' => 'required|in:Transfer,COD,E-Wallet',
             'courier' => 'required|string'
         ]);
 
-        // Gunakan Database Transaction agar data aman
-        // (Jika satu gagal, semua batal disimpan)
         DB::beginTransaction();
 
         try {
@@ -70,23 +138,20 @@ class OrderController extends Controller
                 throw new \Exception('Keranjang kosong.');
             }
 
-            // A. Hitung Total Lagi (untuk keamanan, jangan ambil dari request)
             $totalAmount = 0;
             foreach ($cartItems as $item) {
                 $product = Product::find($item->productID);
                 $totalAmount += $product->price * $item->quantity;
             }
 
-            // B. Buat Record ORDER
             $order = Order::create([
                 'userID' => $user->userID,
                 'order_date' => now(),
-                'status' => 'Pending', // Status awal
+                'status' => 'Pending', 
                 'total_amount' => $totalAmount,
                 'shipping_address' => $request->shipping_address
             ]);
 
-            // C. Pindahkan item dari Cart ke ORDER_ITEMS
             foreach ($cartItems as $item) {
                 $product = Product::find($item->productID);
                 
@@ -94,41 +159,33 @@ class OrderController extends Controller
                     'orderID' => $order->orderID,
                     'productID' => $item->productID,
                     'quantity' => $item->quantity,
-                    'price' => $product->price // Simpan harga saat beli
+                    'price' => $product->price 
                 ]);
-
-                // Opsional: Kurangi stok produk di sini
-                // $product->decrement('stock_quantity', $item->quantity);
             }
 
-            // D. Buat Record PAYMENT
             Payment::create([
                 'orderID' => $order->orderID,
                 'amount' => $totalAmount,
                 'pay_date' => now(),
                 'pay_method' => $request->payment_method,
-                'status' => 'Pending' // Bayar nanti/COD
+                'status' => 'Pending' 
             ]);
 
-            // E. Buat Record SHIPPING
             Shipping::create([
                 'orderID' => $order->orderID,
-                'tracking_number' => 'TRK-' . strtoupper(uniqid()), // Simulasi resi
+                'tracking_number' => 'TRK-' . strtoupper(uniqid()), 
                 'carrier' => $request->courier,
                 'status' => 'Processing',
-                'estimated_delivery' => now()->addDays(3) // Estimasi 3 hari
+                'estimated_delivery' => now()->addDays(3) 
             ]);
 
-            // F. KOSONGKAN KERANJANG
             Cart::where('userID', $user->userID)->delete();
 
-            // Commit Transaksi (Simpan permanen)
             DB::commit();
 
             return redirect()->route('profile', ['section' => 'order'])->with('success', 'Pesanan berhasil dibuat!');
 
         } catch (\Exception $e) {
-            // Jika ada error, batalkan semua perubahan database
             DB::rollback();
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }

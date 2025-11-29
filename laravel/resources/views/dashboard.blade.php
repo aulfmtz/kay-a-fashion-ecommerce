@@ -17,7 +17,8 @@
     <main class="hero-section">
         <div class="hero-content">
             <h1>DECEMBER'S<br>COLLECTION</h1>
-            <a href="#" class="cta-button">out now</a>
+            <h2>out now</h2>
+            <p> </p>
             <p>Effortless style for<br>every breeze</p>
         </div>
         <div class="hero-carousel">

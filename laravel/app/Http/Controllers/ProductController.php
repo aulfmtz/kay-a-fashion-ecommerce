@@ -12,26 +12,18 @@ use App\Models\Cart;
 
 class ProductController extends Controller
 {
-    // Helper function private untuk mengambil wishlist user yang sedang login
     private function getUserWishlist()
     {
         if (Auth::check()) {
-            // Jika user login, ambil array productID dari tabel wishlist database
             return Wishlist::where('userID', Auth::id())
                            ->pluck('productID')
                            ->toArray();
         }
-        // Jika tidak login, kembalikan array kosong
         return [];
     }
 
-    // =======================================================
-    // HALAMAN UTAMA & KATEGORI
-    // =======================================================
-
     public function dashboard(Request $request)
     { 
-        // PERBAIKAN: Ambil dari Database via helper
         $wishlist = $this->getUserWishlist();
 
         $products = DB::table('product')
@@ -44,7 +36,6 @@ class ProductController extends Controller
 
     public function women(Request $request)
     {
-        // PERBAIKAN: Ambil dari Database
         $wishlist = $this->getUserWishlist();
 
         $products = DB::table('product')
@@ -60,7 +51,6 @@ class ProductController extends Controller
 
     public function men(Request $request)
     {
-        // PERBAIKAN: Ambil dari Database
         $wishlist = $this->getUserWishlist();
 
         $products = DB::table('product')
@@ -76,7 +66,6 @@ class ProductController extends Controller
 
     public function accessories(Request $request)
     { 
-        // PERBAIKAN: Ambil dari Database
         $wishlist = $this->getUserWishlist();
 
         $products = DB::table('product')
@@ -90,12 +79,8 @@ class ProductController extends Controller
         return view('accessories', compact('products', 'wishlist'));
     }
 
-    // =======================================================
-    // 1. DETAIL PRODUK (show)
-    // =======================================================
     public function show($id, Request $request)
     {
-        // 1. Ambil data produk
         $product = DB::table('product')
                     ->join('category', 'product.categoryID', '=', 'category.categoryID')
                     ->leftJoin('sub_category', 'product.subCategoryID', '=', 'sub_category.subCategoryID')
@@ -107,28 +92,19 @@ class ProductController extends Controller
             abort(404, 'Product not found.');
         }
 
-        // 2. PERBAIKAN: Ambil wishlist dari DATABASE (bukan Cookie)
         $wishlist = $this->getUserWishlist();
         
-        // Cek apakah ID produk ini ada di database wishlist user
         $isWishlisted = in_array($product->productID, $wishlist); 
 
-        // 3. Kirim ke view
         return view('product-detail', compact('product', 'isWishlisted'));
     }
 
-    // =======================================================
-    // 2. WISHLIST ACTIONS
-    // =======================================================
     public function toggleWishlist($id, Request $request)
     {
-        // Pastikan user login
         if (!Auth::check()) {
-            // Jika request AJAX (misal dari product detail)
             if ($request->wantsJson()) {
                 return Response::json(['error' => 'Unauthorized'], 401);
             }
-            // Jika request biasa (form submit), redirect ke login
             return redirect()->route('login');
         }
         
@@ -136,17 +112,14 @@ class ProductController extends Controller
         $productId = (int) $id; 
         $action = '';
 
-        // Cari item di database
         $wishlistItem = Wishlist::where('userID', $userId)
-                            ->where('productID', $productId)
-                            ->first();
+                             ->where('productID', $productId)
+                             ->first();
 
         if ($wishlistItem) {
-            // Hapus dari database
             $wishlistItem->delete();
             $action = 'removed';
         } else {
-            // Tambahkan ke database
             Wishlist::create([
                 'userID' => $userId,
                 'productID' => $productId,
@@ -154,7 +127,6 @@ class ProductController extends Controller
             $action = 'added';
         }
 
-        // Response JSON untuk AJAX (halaman detail)
         if ($request->wantsJson()) {
             return Response::json([
                 'success' => true, 
@@ -163,7 +135,6 @@ class ProductController extends Controller
             ]);
         }
         
-        // Redirect back untuk form submit biasa (halaman kategori)
         return back();
     }
     
@@ -175,19 +146,16 @@ class ProductController extends Controller
 
         $userId = Auth::id();
 
-        // 1. Ambil ID produk dari DB
         $wishlistProductIds = Wishlist::where('userID', $userId)
-                                    ->pluck('productID')
-                                    ->toArray(); 
+                                     ->pluck('productID')
+                                     ->toArray(); 
 
-        // 2. Ambil detail produk
         if (empty($wishlistProductIds)) {
             $products = collect([]);
         } else {
             $products = Product::whereIn('productID', $wishlistProductIds)->get();
         }
         
-        // Kirim $wishlist juga agar tombol love di halaman wishlist (jika ada) tetap sinkron
         return view('wishlist', [
             'products' => $products, 
             'wishlist' => $wishlistProductIds 
@@ -197,7 +165,6 @@ class ProductController extends Controller
     public function removeFromWishlist($id, Request $request){
         if (!Auth::check()) return back();
 
-        // Hapus langsung dari database
         Wishlist::where('userID', Auth::id())
                 ->where('productID', $id)
                 ->delete();
@@ -206,9 +173,6 @@ class ProductController extends Controller
     }
 
 
-    // =======================================================
-    // 3. CART ACTIONS
-    // =======================================================
     public function addToCart(Request $request, $id)
     {
         if (!Auth::check()) {
@@ -218,10 +182,26 @@ class ProductController extends Controller
         $userId = Auth::id(); 
         $productId = (int) $id; 
         $quantity = $request->input('quantity', 1); 
+        $quantity = max(1, (int)$quantity);
+
+        $product = Product::find($productId);
+        if (!$product) {
+             return back()->with('error', 'Produk tidak ditemukan.');
+        }
 
         $cartItem = Cart::where('userID', $userId)
-                        ->where('productID', $productId)
-                        ->first();
+                         ->where('productID', $productId)
+                         ->first();
+        
+        // Hitung kuantitas total yang akan ada di keranjang setelah penambahan
+        $currentCartQuantity = $cartItem ? $cartItem->quantity : 0;
+        $newTotalQuantity = $currentCartQuantity + $quantity;
+
+        // --- VALIDASI STOK ---
+        if ($newTotalQuantity > $product->stock_quantity) {
+            return back()->with('error', 'Stok tidak mencukupi. Stok tersedia: ' . $product->stock_quantity . ' unit.');
+        }
+        // --- END VALIDASI STOK ---
 
         if ($cartItem) {
             $cartItem->quantity += $quantity;
@@ -275,18 +255,33 @@ class ProductController extends Controller
         if (!Auth::check()) return back();
 
         $cartItem = Cart::where('userID', Auth::id())
-                        ->where('productID', $id)
-                        ->first();
+                         ->where('productID', $id)
+                         ->first();
 
-        if (!$cartItem) return back();
+        if (!$cartItem) return back()->with('error', 'Item keranjang tidak ditemukan.');
+
+        $product = Product::find($id);
+        if (!$product) return back()->with('error', 'Produk tidak ditemukan.');
+
+        $newQuantity = $cartItem->quantity;
 
         if ($request->action === 'increase') {
-            $cartItem->quantity++;
+            $newQuantity++;
         } elseif ($request->action === 'decrease' && $cartItem->quantity > 1) {
-            $cartItem->quantity--;
+            $newQuantity--;
         }
 
-        $cartItem->save();
+        // --- VALIDASI STOK ---
+        if ($request->action === 'increase' && $newQuantity > $product->stock_quantity) {
+             return back()->with('error', 'Tidak bisa menambahkan lagi. Stok maksimum: ' . $product->stock_quantity . ' unit.');
+        }
+        // --- END VALIDASI STOK ---
+
+        if ($newQuantity > 0) {
+            $cartItem->quantity = $newQuantity;
+            $cartItem->save();
+        }
+        
         return back();
     }
 
@@ -294,7 +289,6 @@ class ProductController extends Controller
     {
         $keyword = $request->input('query'); 
 
-        // PERBAIKAN: Ambil wishlist dari database
         $wishlist = $this->getUserWishlist();
 
         $products = DB::table('product')

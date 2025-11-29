@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use App\Http\Controllers\OrderController;
 
 class AuthController extends Controller
 {
@@ -28,7 +29,7 @@ class AuthController extends Controller
             'email' => 'required|string|email|max:50|unique:user,email', 
             'password' => 'required|string|min:8|max:16|confirmed', 
             'phone' => 'required|numeric|digits_between:10,15',
-            'address' => 'required|string|max:100'//tidak ada di form Anda, kita biarkan kosong/default
+            'address' => 'required|string|max:100'
         ]);
 
         $user = User::create([
@@ -75,14 +76,24 @@ class AuthController extends Controller
         ]);
     }
 
-    public function profile()
+    public function profile(Request $request)
     {
+        $currentSection = $request->input('section', 'account');
         $user = Auth::user();
-        $orders = Order::where('userID', $user->userID)
-                        ->orderBy('order_date', 'desc')
-                        ->get();
+        
+        $data = ['currentSection' => $currentSection, 'user' => $user];
+        
+        // JIKA BAGIAN ORDER DIMINTA, PANGGIL ORDERCONTROLLER UNTUK MENDAPATKAN DATA
+        if ($currentSection == 'order') {
+            $orderController = new OrderController();
+            $orderData = $orderController->getOrderHistoryData(); 
+            $data['orders'] = $orderData['orders'];
+        } else {
+            // Jika bukan order, pastikan $orders terdefinisi sebagai koleksi kosong
+            $data['orders'] = collect([]); 
+        }
 
-        return view('profile', compact('orders'));
+        return view('profile', $data);
     }
 
     public function updateProfile(Request $request)
@@ -117,7 +128,7 @@ class AuthController extends Controller
         $status = Password::sendResetLink($request->only('email'));
 
         if ($status === Password::RESET_LINK_SENT) {
-            return back()->with('status', __($status)); // Pesan sukses bawaan Laravel
+            return back()->with('status', __($status)); 
         }
         return back()->withErrors(['email' => __($status)]);
     }
@@ -137,7 +148,7 @@ class AuthController extends Controller
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function ($user, $password) {
                 $user->forceFill([
-                    'password' => Hash::make($password) // Hash password baru
+                    'password' => Hash::make($password) 
                 ])->setRememberToken(Str::random(60));
 
                 $user->save();

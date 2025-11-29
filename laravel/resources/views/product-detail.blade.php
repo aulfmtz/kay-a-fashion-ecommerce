@@ -37,6 +37,15 @@
     
     @include('header')
     <main>
+        @if(session('error'))
+            <div style="width: 100%; background-color: #f8d7da; color: #721c24; padding: 15px; margin-bottom: 20px; border: 1px solid #f5c6cb; border-radius: 5px; font-family: 'Montserrat', sans-serif; text-align: center;">
+                {{ session('error') }}
+            </div>
+        @elseif(session('success'))
+            <div style="width: 100%; background-color: #d4edda; color: #155724; padding: 15px; margin-bottom: 20px; border: 1px solid #c3e6cb; border-radius: 5px; font-family: 'Montserrat', sans-serif; text-align: center;">
+                {{ session('success') }}
+            </div>
+        @endif
         {{-- KONTEN DETAIL PRODUK (Kode unik yang kita buat sebelumnya) --}}
         <div class="product-detail-container">
             <div class="product-image-section">
@@ -56,7 +65,7 @@
                         </ul>
                 </div>
 
-                <form action="{{ route('cart.add', $product->productID) }}" method="POST" class="add-to-cart-form">
+                <form action="{{ route('cart.add', $product->productID) }}" method="POST" class="add-to-cart-form" onsubmit="return confirm('Add to Cart?');">
                     @csrf
                     <div class="quantity-selector">
                         <button type="button" id="decreaseQty">-</button>

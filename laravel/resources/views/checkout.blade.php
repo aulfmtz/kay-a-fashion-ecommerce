@@ -13,14 +13,31 @@
 </head>
 <body>
     
-   @include('header')
+    @include('header')
+    
+    <main class="checkout-container">
+        
+        {{-- BLOK NOTIFIKASI ERROR (TAMPILKAN JIKA ADA ERROR SESSION) --}}
+        @if(session('error'))
+            <div style="width: 100%; background-color: #f8d7da; color: #721c24; padding: 15px; margin-bottom: 20px; border: 1px solid #f5c6cb; border-radius: 5px; font-family: 'Montserrat', sans-serif;">
+                {{ session('error') }}
+            </div>
+        @elseif(session('success'))
+            <div style="width: 100%; background-color: #d4edda; color: #155724; padding: 15px; margin-bottom: 20px; border: 1px solid #c3e6cb; border-radius: 5px; font-family: 'Montserrat', sans-serif;">
+                {{ session('success') }}
+            </div>
+        @endif
 
-   <main class="checkout-container">
-        <!-- Form Utama -->
+        @if ($errors->any())
+            <div style="width: 100%; background-color: #f8d7da; color: #721c24; padding: 15px; margin-bottom: 20px; border: 1px solid #f5c6cb; border-radius: 5px; font-family: 'Montserrat', sans-serif;">
+                Silakan periksa kembali formulir Anda. Beberapa kolom wajib diisi atau tidak valid.
+            </div>
+        @endif
+        {{-- END NOTIFIKASI --}}
+
         <form action="{{ route('checkout.place') }}" method="POST" style="display:contents;">
             @csrf
             
-            <!-- KOLOM KIRI: INFO PENGIRIMAN -->
             <div class="checkout-left">
                 <h1 class="page-title">Checkout</h1>
 
@@ -35,32 +52,40 @@
                 </div>
                 <div class="form-group">
                     <label for="shipping_address">Address</label>
-                    <textarea name="shipping_address" id="shipping_address" class="form-control" required>{{ $user->address }}</textarea>
+                    <textarea name="shipping_address" id="shipping_address" class="form-control" required>{{ old('shipping_address', $user->address) }}</textarea>
                     <small style="color:#777;">You can change the shipping address for this order.</small>
+                    @error('shipping_address')
+                        <div style="color: red; font-size: 12px; margin-top: 5px;">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <h2 class="section-title">Delivery Method</h2>
                 <div class="form-group">
                     <label for="courier">Select Courier</label>
                     <select name="courier" id="courier" class="form-control">
-                        <option value="JNE">JNE (Rp 20.000)</option>
-                        <option value="SiCepat">SiCepat (Rp 18.000)</option>
-                        <option value="J&T">J&T (Rp 19.000)</option>
+                        <option value="JNE" {{ old('courier') == 'JNE' ? 'selected' : '' }}>JNE (Rp 20.000)</option>
+                        <option value="SiCepat" {{ old('courier') == 'SiCepat' ? 'selected' : '' }}>SiCepat (Rp 18.000)</option>
+                        <option value="J&T" {{ old('courier') == 'J&T' ? 'selected' : '' }}>J&T (Rp 19.000)</option>
                     </select>
+                    @error('courier')
+                        <div style="color: red; font-size: 12px; margin-top: 5px;">{{ $message }}</div>
+                    @enderror
                 </div>
 
                 <h2 class="section-title">Payment Method</h2>
                 <div class="form-group">
                     <label for="payment_method">Select Payment</label>
                     <select name="payment_method" id="payment_method" class="form-control">
-                        <option value="Transfer">Bank Transfer (BCA/Mandiri)</option>
-                        <option value="COD">Cash On Delivery (COD)</option>
-                        <option value="E-Wallet">E-Wallet (Gopay/Ovo)</option>
+                        <option value="Transfer" {{ old('payment_method') == 'Transfer' ? 'selected' : '' }}>Bank Transfer (BCA/Mandiri)</option>
+                        <option value="COD" {{ old('payment_method') == 'COD' ? 'selected' : '' }}>Cash On Delivery (COD)</option>
+                        <option value="E-Wallet" {{ old('payment_method') == 'E-Wallet' ? 'selected' : '' }}>E-Wallet (Gopay/Ovo)</option>
                     </select>
+                    @error('payment_method')
+                        <div style="color: red; font-size: 12px; margin-top: 5px;">{{ $message }}</div>
+                    @enderror
                 </div>
             </div>
 
-            <!-- KOLOM KANAN: RINGKASAN PESANAN -->
             <div class="checkout-right">
                 <div class="order-summary-box">
                     <h2 class="section-title" style="margin-top:0;">Order Summary</h2>
@@ -83,7 +108,7 @@
                     </div>
                     <div class="summary-row">
                         <span>Shipping</span>
-                        <span>To be calculated</span> <!-- Sederhana dulu -->
+                        <span>To be calculated</span>
                     </div>
                     <div class="summary-row total">
                         <span>Total</span>
@@ -94,7 +119,7 @@
                 </div>
             </div>
         </form>
-   </main>
+    </main>
 
 </body>
 </html>

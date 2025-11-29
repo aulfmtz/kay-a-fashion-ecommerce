@@ -47,9 +47,13 @@ Route::post('/checkout', [OrderController::class, 'placeOrder'])->name('checkout
 // --- ROUTE TERPROTEKSI (Membutuhkan Login) ---
 Route::middleware(['auth'])->group(function () {
     
-   Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
+    // Profile Management (Dikelola oleh AuthController, yang memanggil OrderController jika section=order)
+    Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
     Route::put('/profile/update', [AuthController::class, 'updateProfile'])->name('profile.update');
     Route::delete('/profile/delete', [AuthController::class, 'deleteAccount'])->name('profile.delete');
+
+    // Order Status Update (TAMBAHAN INI)
+    Route::post('/order/{id}/status/update', [OrderController::class, 'updateOrderStatus'])->name('order.update.status');
 
     // Wishlist
     Route::post('/wishlist/toggle/{id}', [ProductController::class, 'toggleWishlist'])->name('wishlist.toggle');

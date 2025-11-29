@@ -17,6 +17,15 @@
 <body>
 @include('header')
 <main class="cart-container">
+    @if(session('error'))
+        <div style="width: 100%; background-color: #f8d7da; color: #721c24; padding: 15px; margin-bottom: 20px; border: 1px solid #f5c6cb; border-radius: 5px; font-family: 'Montserrat', sans-serif; text-align: center;">
+            {{ session('error') }}
+        </div>
+    @elseif(session('success'))
+        <div style="width: 100%; background-color: #d4edda; color: #155724; padding: 15px; margin-bottom: 20px; border: 1px solid #c3e6cb; border-radius: 5px; font-family: 'Montserrat', sans-serif; text-align: center;">
+            {{ session('success') }}
+        </div>
+        @endif
     <h1>MY CART</h1>
 
     <div class="cart-header">
@@ -27,19 +36,22 @@
     <div class="cart-items-list">
 
         {{-- EMPTY STATE --}}
-        @if(empty($products) || count($products) == 0)
+        @if($products->isEmpty())
             <p style="text-align:center; margin-top:50px; font-size:18px;">
                 Nothing to see here
             </p>
         @else
 
         {{-- LOOP DATA CART --}}
+        @php $grandTotal = 0; @endphp
         @foreach($products as $product)
 
-        <!-- aull
         @php
-            $itemQuantity = $cartMap[$product->productID]->quantity;
-        @endphp -->
+            // FIX 1: Ambil kuantitas dari cartMap yang dikirim Controller
+            $itemQuantity = $cartMap[$product->productID]->quantity ?? 1;
+            $itemSubtotal = $product->price * $itemQuantity;
+            $grandTotal += $itemSubtotal;
+        @endphp
 
         <div class="cart-item">
 
@@ -63,28 +75,17 @@
                     @csrf
                     <button name="action" value="decrease" class="quantity-btn">-</button>
                     <span class="quantity-value">
-                        {{ session('cart')[$product->productID]['quantity'] ?? 1 }}
-                    </span>
-
-                     <!-- aull
-                    <span class="quantity-value">
                         {{ $itemQuantity }}
-                    </span> -->
-                    
+                    </span>
                     <button name="action" value="increase" class="quantity-btn">+</button>
                 </form>
             </div>
 
-            <!-- aull
             <p class="item-total-price">
-                Rp {{ number_format($product->price * (session('cart')[$product->productID]['quantity'] ?? 1), 0, ',', '.') }}
-            </p> -->
-
-            <p class="item-total-price">
-                Rp {{ number_format($product->price * $itemQuantity, 0, ',', '.') }}
+                Rp {{ number_format($itemSubtotal, 0, ',', '.') }}
             </p>
 
-            <form action="{{ route('cart.remove', $product->productID) }}" method="POST">
+            <form action="{{ route('cart.remove', $product->productID) }}" method="POST" onsubmit="return confirm('Are you sure you want to remove this item from Cart?');">
                 @csrf
                 <button class="delete-btn">
                     <i class="fas fa-trash-alt"></i>
@@ -97,23 +98,25 @@
         @endif
 
     </div>
+    
+    {{-- FOOTER CHECKOUT (Hanya ditampilkan jika ada item) --}}
+    @if(!$products->isEmpty())
+    <footer class="checkout-footer">
+        <div class="checkout-content">
+            <div class="select-all-footer">
+                <input type="checkbox" id="select-all-footer" class="select-all">
+                <label for="select-all-footer">All</label>
+            </div>
+            <div class="total-summary">
+                <span id="item-count">{{ count($products) }} Item(s)</span>
+                <span id="total-price">Rp {{ number_format($grandTotal, 0, ',', '.') }}</span>
+            </div>
+            <a href="{{ route('checkout') }}" class="checkout-btn">Checkout</a>
+        </div>
+    </footer>
+    @endif
+    
+    <script src="{{ asset('js/cart.js') }}"></script>
 </main>
-
-<footer class="checkout-footer hidden">
-    <div class="checkout-content">
-        <div class="select-all-footer">
-            <input type="checkbox" id="select-all-footer" class="select-all">
-            <label for="select-all-footer">All</label>
-        </div>
-        <div class="total-summary">
-            <span id="item-count">0 Item(s)</span>
-            <span id="total-price">Rp 0</span>
-        </div>
-        <a href="{{ route('checkout') }}" class="checkout-btn">Checkout</a>
-    </div>
-</footer>
-
-<script src="{{ asset('js/cart.js') }}"></script>
-
 </body>
 </html>
