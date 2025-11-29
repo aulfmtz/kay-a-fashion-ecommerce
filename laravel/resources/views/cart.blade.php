@@ -36,6 +36,11 @@
         {{-- LOOP DATA CART --}}
         @foreach($products as $product)
 
+        <!-- aull
+        @php
+            $itemQuantity = $cartMap[$product->productID]->quantity;
+        @endphp -->
+
         <div class="cart-item">
 
             <input 
@@ -60,13 +65,23 @@
                     <span class="quantity-value">
                         {{ session('cart')[$product->productID]['quantity'] ?? 1 }}
                     </span>
+
+                     <!-- aull
+                    <span class="quantity-value">
+                        {{ $itemQuantity }}
+                    </span> -->
                     
                     <button name="action" value="increase" class="quantity-btn">+</button>
                 </form>
             </div>
 
+            <!-- aull
             <p class="item-total-price">
                 Rp {{ number_format($product->price * (session('cart')[$product->productID]['quantity'] ?? 1), 0, ',', '.') }}
+            </p> -->
+
+            <p class="item-total-price">
+                Rp {{ number_format($product->price * $itemQuantity, 0, ',', '.') }}
             </p>
 
             <form action="{{ route('cart.remove', $product->productID) }}" method="POST">
@@ -94,7 +109,7 @@
             <span id="item-count">0 Item(s)</span>
             <span id="total-price">Rp 0</span>
         </div>
-        <a href="#" class="checkout-btn">Checkout</a>
+        <a href="{{ route('checkout') }}" class="checkout-btn">Checkout</a>
     </div>
 </footer>
 

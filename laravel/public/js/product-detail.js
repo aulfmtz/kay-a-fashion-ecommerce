@@ -34,6 +34,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Accept': 'application/json',
                     'X-CSRF-TOKEN': csrfToken // Ensure CSRF token is sent for Laravel POST requests
                 },
                 // body: JSON.stringify({ productId: productId }) // Not strictly needed if ID is in URL
@@ -54,6 +55,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.error('There was a problem with the wishlist operation:', error);
                 // Revert UI change if API call fails
                 this.classList.toggle('active');
+                alert("Gagal menambahkan ke wishlist. Pastikan Anda sudah login.");
             });
         });
     }

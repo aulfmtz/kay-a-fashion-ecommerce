@@ -45,7 +45,7 @@
         <h2>Log In</h2>
         <p class="subtitle">Enter your email and password to login</p>
         
-        <form method="POST" action="{{ url('/login') }}">
+        <form method="POST" action="{{ url('/login') }}" id="loginForm" novalidate>
             @csrf 
             @if ($errors->any())
                 <div class="error-alert">
@@ -67,6 +67,7 @@
                 <button type="button" class="toggle-password" data-target="password">
                     <i class="far fa-eye"></i>
                 </button>
+                <small id="password-feedback" class="feedback-message"></small>
             </div>
             
             <div class="login-options">
@@ -78,7 +79,7 @@
                 <a href="{{ route('password.request') }}" class="forgot-link">Forgot Password?</a>
             </div>
             
-            <button type="submit">Log in</button>
+            <button type="submit" id="login-button">Log in</button>
         </form>
         
         <p class="signup-link">Don't have an account? <a href="{{ route('signUp') }}">Sign Up here</a></p>

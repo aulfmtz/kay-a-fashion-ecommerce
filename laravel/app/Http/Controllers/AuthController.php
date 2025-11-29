@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -57,17 +58,52 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        $remember = $request->boolean('remember');
-
-        if (Auth::attempt($credentials, $remember)) {
-            $request->session()->regenerate();
-
-            return redirect()->intended(route('dashboard'))->with('success', 'Login berhasil!');
+        $user = User::where('email', $request->email)->first();
+        if (!$user) {
+            throw ValidationException::withMessages([
+                'email' => ['Email belum terdaftar, silahkan signup.'],
+            ]);
         }
 
+        $remember = $request->boolean('remember');
+        if (Auth::attempt($credentials, $remember)) {
+            $request->session()->regenerate();
+            return redirect()->intended(route('dashboard'))->with('success', 'Login berhasil!');
+        }
         throw ValidationException::withMessages([
-            'email' => ['Email atau password salah.'],
+            'email' => ['Password yang Anda masukkan salah.'],
         ]);
+    }
+
+    public function profile()
+    {
+        $user = Auth::user();
+        $orders = Order::where('userID', $user->userID)
+                        ->orderBy('order_date', 'desc')
+                        ->get();
+
+        return view('profile', compact('orders'));
+    }
+
+    public function updateProfile(Request $request)
+    {
+        $user = Auth::user();
+        $request->validate([
+            'username' => 'required|string|max:255',
+            'email' => 'required|email|max:50|unique:user,email,'.$user->userID.',userID',
+            'phone' => 'required|numeric',
+            'address' => 'required|string|max:255',
+        ]);
+        $user->update([
+            'username' => $request->username,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'address' => $request->address,
+        ]);
+
+        $section = $request->has('address_edit_mode') ? 'address' : 'account';
+
+        return redirect()->route('profile', ['section' => $section])->with('success', 'Data berhasil diperbarui!');
     }
 
     // --- FORGOT PASSWORD LOGIC ---
@@ -126,5 +162,21 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/')->with('success', 'Anda telah logout.');
+    }
+
+    // --- DELETE ACCOUNT LOGIC ---
+    public function deleteAccount(Request $request)
+    {
+        $user = Auth::user();
+        Auth::logout();
+
+        if ($user) {
+            $user->delete();
+        }
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/')->with('success', 'Akun Anda telah berhasil dihapus.');
     }
 }

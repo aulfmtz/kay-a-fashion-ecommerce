@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\AuthController;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\OrderController;
 
 
 Route::get('/signup', [AuthController::class, 'showRegistrationForm'])->name('signUp'); 
@@ -38,15 +39,17 @@ Route::get('/accessories', [ProductController::class, 'accessories'])->name('acc
 
 Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
 
-// Pencarian
 Route::get('/search', [ProductController::class, 'search'])->name('search');
+
+Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
+Route::post('/checkout', [OrderController::class, 'placeOrder'])->name('checkout.place');
 
 // --- ROUTE TERPROTEKSI (Membutuhkan Login) ---
 Route::middleware(['auth'])->group(function () {
     
-    Route::get('/profile', function () {
-        return view('profile'); 
-    })->name('profile');
+   Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
+    Route::put('/profile/update', [AuthController::class, 'updateProfile'])->name('profile.update');
+    Route::delete('/profile/delete', [AuthController::class, 'deleteAccount'])->name('profile.delete');
 
     // Wishlist
     Route::post('/wishlist/toggle/{id}', [ProductController::class, 'toggleWishlist'])->name('wishlist.toggle');
