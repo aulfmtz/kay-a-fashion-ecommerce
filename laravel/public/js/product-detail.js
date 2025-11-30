@@ -62,21 +62,41 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Optional: "Buy Now" button functionality
     // Currently set to type="button", you might want to redirect directly to checkout
+    // "Buy Now" button functionality
     const buyNowButton = document.querySelector('.buy-now-btn');
     if (buyNowButton) {
         buyNowButton.addEventListener('click', function() {
-            const quantity = quantityInput ? quantityInput.value : 1;
-            const productId = wishlistButton ? wishlistButton.dataset.productId : null; // Re-use productId from wishlist button
+            const quantity   = quantityInput ? quantityInput.value : 1;
+            const buyNowUrl  = this.dataset.buyNowUrl;
+            const csrfToken  = document.querySelector('meta[name="csrf-token"]')
+                                ? document.querySelector('meta[name="csrf-token"]').content
+                                : '';
 
-            if (productId) {
-                // You would typically add to cart and then redirect to checkout
-                // For simplicity, let's just redirect to a hypothetical checkout page for now
-                // In a real app, you'd make an AJAX call to add to cart, then redirect.
-                alert(`Redirecting to checkout for Product ID: ${productId} with Quantity: ${quantity}`);
-                // window.location.href = `/checkout?product_id=${productId}&quantity=${quantity}`;
-            } else {
-                alert('Product ID not found for Buy Now.');
+            if (!buyNowUrl) {
+                alert('Buy Now URL not configured.');
+                return;
             }
+
+            // Buat form POST dinamis supaya Laravel bisa redirect normal
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = buyNowUrl;
+
+            const tokenInput = document.createElement('input');
+            tokenInput.type  = 'hidden';
+            tokenInput.name  = '_token';
+            tokenInput.value = csrfToken;
+            form.appendChild(tokenInput);
+
+            const qtyInput = document.createElement('input');
+            qtyInput.type  = 'hidden';
+            qtyInput.name  = 'quantity';
+            qtyInput.value = quantity;
+            form.appendChild(qtyInput);
+
+            document.body.appendChild(form);
+            form.submit();
         });
     }
+
 });

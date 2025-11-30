@@ -88,14 +88,36 @@ class OrderController extends Controller
     }
 
     // 1. Tampilkan Halaman Checkout
-    public function checkout()
+    public function checkout(Request $request)
     {
+        if (!Auth::check()) {
+            return redirect()->route('login')->with('error', 'Silakan login dulu.');
+        }
+
         $user = Auth::user();
-        
-        $cartItems = Cart::where('userID', $user->userID)->get();
+        $userId = $user->userID;
+
+        // Ambil param "items" dari query, misal: "1,5,7"
+        $itemsParam = $request->query('items');
+
+        if ($itemsParam) {
+            $productIds = collect(explode(',', $itemsParam))
+                            ->map(fn($id) => (int) trim($id))
+                            ->filter()
+                            ->unique()
+                            ->values()
+                            ->all();
+        } else {
+            // Fallback: kalau gak ada param, pakai semua item di cart
+            $productIds = Cart::where('userID', $userId)->pluck('productID')->toArray();
+        }
+
+        $cartItems = Cart::where('userID', $userId)
+                        ->whereIn('productID', $productIds)
+                        ->get();
 
         if ($cartItems->isEmpty()) {
-            return redirect()->route('cart')->with('error', 'Keranjang belanja Anda kosong.');
+            return redirect()->route('cart')->with('error', 'Tidak ada produk yang dipilih untuk checkout.');
         }
 
         $totalAmount = 0;
@@ -106,13 +128,17 @@ class OrderController extends Controller
             if ($product) {
                 $subtotal = $product->price * $item->quantity;
                 $totalAmount += $subtotal;
-                
+
                 $itemsDetails[] = [
-                    'product' => $product,
+                    'product'  => $product,
                     'quantity' => $item->quantity,
-                    'subtotal' => $subtotal
+                    'subtotal' => $subtotal,
                 ];
             }
+        }
+
+        if (empty($itemsDetails)) {
+            return redirect()->route('cart')->with('error', 'Produk tidak ditemukan.');
         }
 
         return view('checkout', compact('user', 'itemsDetails', 'totalAmount'));
@@ -121,73 +147,180 @@ class OrderController extends Controller
     // 2. Proses Checkout (Simpan ke Database)
     public function placeOrder(Request $request)
     {
+        if (!Auth::check()) {
+            return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
+        }
+
         $user = Auth::user();
-        
+
         $request->validate([
             'shipping_address' => 'required|string',
-            'payment_method' => 'required|in:Transfer,COD,E-Wallet',
-            'courier' => 'required|string'
+            'payment_method'   => 'required|in:Transfer,COD,E-Wallet',
+            'courier'          => 'required|string',
         ]);
+
+        // Ambil daftar productID yang ikut checkout (dari hidden input di checkout.blade)
+        $itemsParam = $request->input('items');
+
+        if ($itemsParam) {
+            $productIds = collect(explode(',', $itemsParam))
+                ->map(fn($id) => (int) trim($id))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+        } else {
+            // fallback: semua item di cart user
+            $productIds = Cart::where('userID', $user->userID)->pluck('productID')->toArray();
+        }
+
+        if (empty($productIds)) {
+            return redirect()->route('cart')->with('error', 'Tidak ada produk yang dipilih untuk checkout.');
+        }
+
+        $shippingCost = (int) $request->input('shipping_cost', 0);
 
         DB::beginTransaction();
 
         try {
-            $cartItems = Cart::where('userID', $user->userID)->get();
-            
+            // Ambil item cart yang mau di-checkout
+            $cartItems = Cart::where('userID', $user->userID)
+                ->whereIn('productID', $productIds)
+                ->get();
+
             if ($cartItems->isEmpty()) {
-                throw new \Exception('Keranjang kosong.');
+                throw new \Exception('Keranjang kosong atau item tidak ditemukan.');
             }
 
-            $totalAmount = 0;
+            $totalProducts = 0;
+
+            // 1) CEK STOK & HITUNG TOTAL PRODUK
             foreach ($cartItems as $item) {
+                // kalau mau aman dari race condition, boleh pakai lockForUpdate()
                 $product = Product::find($item->productID);
-                $totalAmount += $product->price * $item->quantity;
+
+                if (!$product) {
+                    throw new \Exception('Produk dengan ID ' . $item->productID . ' tidak ditemukan.');
+                }
+
+                if ($item->quantity > $product->stock_quantity) {
+                    throw new \Exception(
+                        'Stok tidak mencukupi untuk produk: ' . $product->product_name .
+                        '. Stok tersisa: ' . $product->stock_quantity
+                    );
+                }
+
+                $totalProducts += $product->price * $item->quantity;
             }
 
+            $grandTotal = $totalProducts + $shippingCost;
+
+            // 2) BUAT ORDER
             $order = Order::create([
-                'userID' => $user->userID,
-                'order_date' => now(),
-                'status' => 'Pending', 
-                'total_amount' => $totalAmount,
-                'shipping_address' => $request->shipping_address
+                'userID'           => $user->userID,
+                'order_date'       => now(),
+                'status'           => 'Pending',
+                'total_amount'     => $grandTotal,
+                'shipping_address' => $request->shipping_address,
             ]);
 
+            // 3) BUAT ORDER ITEMS + KURANGI STOK PRODUK
             foreach ($cartItems as $item) {
                 $product = Product::find($item->productID);
-                
+
                 OrderItem::create([
-                    'orderID' => $order->orderID,
+                    'orderID'   => $order->orderID,
                     'productID' => $item->productID,
-                    'quantity' => $item->quantity,
-                    'price' => $product->price 
+                    'quantity'  => $item->quantity,
+                    'price'     => $product->price,
                 ]);
+
+                // KURANGI STOK
+                $product->stock_quantity -= $item->quantity;
+                $product->save();
             }
 
+            // 4) PAYMENT
             Payment::create([
-                'orderID' => $order->orderID,
-                'amount' => $totalAmount,
-                'pay_date' => now(),
+                'orderID'    => $order->orderID,
+                'amount'     => $grandTotal,
+                'pay_date'   => now(), // bisa diganti null kalau mau diisi saat "Sudah dibayar"
                 'pay_method' => $request->payment_method,
-                'status' => 'Pending' 
+                'status'     => 'Pending',
             ]);
 
+            // 5) SHIPPING
             Shipping::create([
-                'orderID' => $order->orderID,
-                'tracking_number' => 'TRK-' . strtoupper(uniqid()), 
-                'carrier' => $request->courier,
-                'status' => 'Processing',
-                'estimated_delivery' => now()->addDays(3) 
+                'orderID'            => $order->orderID,
+                'tracking_number'    => 'TRK-' . strtoupper(uniqid()),
+                'carrier'            => $request->courier,
+                'status'             => 'Processing',
+                'estimated_delivery' => now()->addDays(3),
             ]);
 
-            Cart::where('userID', $user->userID)->delete();
+            // 6) HAPUS HANYA ITEM YANG DI-CHECKOUT dari CART
+            Cart::where('userID', $user->userID)
+                ->whereIn('productID', $productIds)
+                ->delete();
 
             DB::commit();
 
-            return redirect()->route('profile', ['section' => 'order'])->with('success', 'Pesanan berhasil dibuat!');
+            return redirect()
+                ->route('profile', ['section' => 'order'])
+                ->with('success', 'Pesanan berhasil dibuat!');
 
         } catch (\Exception $e) {
-            DB::rollback();
+            DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
+
+
+    //Buy Now
+    public function buyNow(Request $request, $productId)
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login')->with('error', 'Silakan login dulu.');
+        }
+
+        $userId    = Auth::id();
+        $productId = (int) $productId;
+        $quantity  = max(1, (int) $request->input('quantity', 1));
+
+        $product = Product::find($productId);
+        if (!$product) {
+            return back()->with('error', 'Produk tidak ditemukan.');
+        }
+
+        // Cek stok (biar konsisten sama addToCart)
+        if ($quantity > $product->stock_quantity) {
+            return back()->with(
+                'error',
+                'Stok tidak mencukupi. Stok tersedia: ' . $product->stock_quantity . ' unit.'
+            );
+        }
+
+        // Simpan / update ke tabel cart, supaya fungsi checkout & placeOrder yang lama tetap bisa dipakai
+        $cartItem = Cart::where('userID', $userId)
+                        ->where('productID', $productId)
+                        ->first();
+
+        if ($cartItem) {
+            // pakai quantity yang dipilih di Buy Now
+            $cartItem->quantity = $quantity;
+            $cartItem->save();
+        } else {
+            Cart::create([
+                'userID'    => $userId,
+                'productID' => $productId,
+                'quantity'  => $quantity,
+            ]);
+        }
+
+        // Redirect ke halaman checkout, tapi hanya bawa 1 product ini
+        return redirect()->route('checkout', [
+            'items' => $productId,   // OrderController::checkout sudah ngerti param "items"
+        ]);
+    }
+
 }

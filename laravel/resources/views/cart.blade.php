@@ -59,6 +59,7 @@
                 type="checkbox" 
                 class="item-checkbox"
                 data-price="{{ $product->price }}"
+                data-product-id="{{ $product->productID }}"
             >
 
             <img src="{{ asset($product->image_url) }}" class="item-image">
@@ -99,7 +100,7 @@
 
     </div>
     
-    {{-- FOOTER CHECKOUT (Hanya ditampilkan jika ada item) --}}
+   {{-- FOOTER CHECKOUT (Hanya ditampilkan jika ada item) --}}
     @if(!$products->isEmpty())
     <footer class="checkout-footer">
         <div class="checkout-content">
@@ -111,10 +112,15 @@
                 <span id="item-count">{{ count($products) }} Item(s)</span>
                 <span id="total-price">Rp {{ number_format($grandTotal, 0, ',', '.') }}</span>
             </div>
-            <a href="{{ route('checkout') }}" class="checkout-btn">Checkout</a>
+
+            <form id="checkout-form" action="{{ route('checkout') }}" method="GET">
+                <input type="hidden" name="items" id="selected-items">
+                <button type="submit" class="checkout-btn">Checkout</button>
+            </form>
         </div>
     </footer>
     @endif
+
     
     <script src="{{ asset('js/cart.js') }}"></script>
 </main>

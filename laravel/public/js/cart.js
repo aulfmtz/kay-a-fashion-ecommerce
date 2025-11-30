@@ -85,5 +85,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    // === BAGIAN PENTING: kirim productID yang dicentang ===
+    const checkoutForm = document.getElementById('checkout-form');
+    const selectedItemsInput = document.getElementById('selected-items');
+
+    if (checkoutForm && selectedItemsInput) {
+        checkoutForm.addEventListener('submit', function (e) {
+            const checked = Array.from(document.querySelectorAll('.item-checkbox:checked'));
+
+            if (checked.length === 0) {
+                e.preventDefault();
+                alert('Pilih minimal 1 produk dulu ya :)');
+                return;
+            }
+
+            const ids = checked.map(cb => cb.getAttribute('data-product-id'));
+            selectedItemsInput.value = ids.join(','); 
+        });
+    }
+
     updateCart();
 });

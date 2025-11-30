@@ -75,7 +75,12 @@
 
                     <div class="product-actions">
                         <button type="submit" class="add-to-cart-btn">Add To Cart</button>
-                        <button type="button" class="buy-now-btn">Buy Now</button>
+                        <button type="button"
+                                class="buy-now-btn"
+                                data-product-id="{{ $product->productID }}"
+                                data-buy-now-url="{{ route('product.buyNow', $product->productID) }}">
+                            Buy Now
+                        </button>
                         <button type="button" class="wishlist-icon-btn @if($isWishlisted ?? false) active @endif" data-product-id="{{ $product->productID}}">
                             <i class="fas fa-heart"></i>
                         </button>

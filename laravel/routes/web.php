@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\OrderController;
 
 
+
 Route::get('/signup', [AuthController::class, 'showRegistrationForm'])->name('signUp'); 
 Route::post('/signup', [AuthController::class, 'register']); 
 
@@ -68,4 +69,8 @@ Route::middleware(['auth'])->group(function () {
 
     //Product Detail
     Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
+
+    //Buy Now
+    Route::post('/product/{id}/buy-now', [OrderController::class, 'buyNow'])
+    ->name('product.buyNow');
 });
