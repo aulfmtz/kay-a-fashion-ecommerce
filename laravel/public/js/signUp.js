@@ -112,7 +112,6 @@ document.addEventListener('DOMContentLoaded', function () {
         button.addEventListener('click', function(e) {
             e.preventDefault(); // Cegah form submit saat tombol mata diklik
             
-            // Ambil ID target dari atribut data-target (misal: "password")
             const targetId = this.getAttribute('data-target');
             const targetInput = document.getElementById(targetId);
             const icon = this.querySelector('i');

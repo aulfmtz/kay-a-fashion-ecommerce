@@ -85,7 +85,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // === BAGIAN PENTING: kirim productID yang dicentang ===
+    //kirim productID yang dicentang saat checkout
     const checkoutForm = document.getElementById('checkout-form');
     const selectedItemsInput = document.getElementById('selected-items');
 

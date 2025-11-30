@@ -11,6 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use App\Http\Controllers\OrderController;
+use Illuminate\Support\Facades\Validator;
 
 class AuthController extends Controller
 {
@@ -89,7 +90,6 @@ class AuthController extends Controller
             $orderData = $orderController->getOrderHistoryData(); 
             $data['orders'] = $orderData['orders'];
         } else {
-            // Jika bukan order, pastikan $orders terdefinisi sebagai koleksi kosong
             $data['orders'] = collect([]); 
         }
 
@@ -123,8 +123,27 @@ class AuthController extends Controller
     }
 
     public function sendResetLink(Request $request) {
-        $request->validate(['email' => 'required|email']);
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|email:rfc,dns,filter', 
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email anda salah, tidak terdaftar.',
+            'email.rfc' => 'Format email anda salah (RFC Invalid), tidak terdaftar.',
+            'email.dns' => 'Format email anda salah (Domain tidak valid), tidak terdaftar.',
+            'email.filter' => 'Format email anda salah (Filter Check), tidak terdaftar.',
+        ]);
 
+        // jika format salah
+        if ($validator->fails()) {
+            return back()->withErrors(['email' => 'Format email anda salah, tidak terdaftar.']);
+        }
+
+        // cek database
+        $user = User::where('email', $request->email)->first();
+
+        if (!$user) {
+            return back()->withErrors(['email' => 'Format email benar, namun belum terdaftar. Silahkan signup.']);
+        }
         $status = Password::sendResetLink($request->only('email'));
 
         if ($status === Password::RESET_LINK_SENT) {

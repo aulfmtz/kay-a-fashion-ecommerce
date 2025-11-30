@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
 
 class OrderController extends Controller
 {
-    // Fungsi baru untuk mengembalikan data order history ke AuthController
+    // mengembalikan data order history ke AuthController
     public function getOrderHistoryData()
     {
         if (!Auth::check()) {
@@ -24,20 +24,18 @@ class OrderController extends Controller
 
         $userID = Auth::id();
 
-        // 1. Ambil data pesanan utama
         $orders = DB::table('order')
                     ->where('userID', $userID)
-                    ->orderBy('order_date', 'DESC')
+                    ->orderBy('orderID', 'DESC')
                     ->get();
-
-        // Kalau belum pernah order, langsung balikin saja
+                    
         if ($orders->isEmpty()) {
             return ['orders' => $orders];
         }
 
         $orderIDs = $orders->pluck('orderID')->toArray();
         
-        // 2. Ambil semua item pesanan dan detail produk (join order_items dan product)
+        // Ambil data order items untuk semua order yang diambil
         $orderItems = DB::table('order_items')
                         ->join('product', 'order_items.productID', '=', 'product.productID')
                         ->select('order_items.*', 'product.product_name', 'product.image_url')
@@ -45,7 +43,7 @@ class OrderController extends Controller
                         ->get()
                         ->groupBy('orderID');
 
-        // 3. Ambil data shipping (kurir, status, dll)
+        //Ambil data shipping (kurir, status, dll)
         $shippings = DB::table('shipping')
             ->whereIn('orderID', $orderIDs)
             ->get()
@@ -56,18 +54,16 @@ class OrderController extends Controller
         }
 
 
-        // 4. Gabungkan item + shipping ke dalam objek order
+        // Gabungkan item + shipping ke dalam objek order
         foreach ($orders as $order) {
             $order->items    = $orderItems[$order->orderID] ?? collect([]);
             $order->shipping = $shippings[$order->orderID] ?? null;
-            // sekarang di Blade kamu bisa akses: $order->shipping->carrier
         }
 
         return ['orders' => $orders];
     }
 
-    
-    // Fungsi untuk memperbarui status pesanan (Sudah dibayar/Sudah diterima)
+    // Memperbarui status pesanan
     public function updateOrderStatus($orderID, Request $request)
     {
         if (!Auth::check()) {
@@ -107,7 +103,7 @@ class OrderController extends Controller
         return back()->with('error', 'Aksi tidak valid atau status pesanan belum siap diperbarui.');
     }
 
-    // 1. Tampilkan Halaman Checkout
+
     public function checkout(Request $request)
     {
         if (!Auth::check()) {
@@ -117,7 +113,6 @@ class OrderController extends Controller
         $user = Auth::user();
         $userId = $user->userID;
 
-        // Ambil param "items" dari query, misal: "1,5,7"
         $itemsParam = $request->query('items');
 
         if ($itemsParam) {
@@ -128,7 +123,6 @@ class OrderController extends Controller
                             ->values()
                             ->all();
         } else {
-            // Fallback: kalau gak ada param, pakai semua item di cart
             $productIds = Cart::where('userID', $userId)->pluck('productID')->toArray();
         }
 
@@ -164,7 +158,7 @@ class OrderController extends Controller
         return view('checkout', compact('user', 'itemsDetails', 'totalAmount'));
     }
 
-    // 2. Proses Checkout (Simpan ke Database)
+
     public function placeOrder(Request $request)
     {
         if (!Auth::check()) {
@@ -197,7 +191,6 @@ class OrderController extends Controller
             return redirect()->route('cart')->with('error', 'Tidak ada produk yang dipilih untuk checkout.');
         }
 
-        // --- INI PENTING: AMBIL SHIPPING COST DARI FORM ---
         $shippingCost = (int) $request->input('shipping_cost', 0);
 
         DB::beginTransaction();

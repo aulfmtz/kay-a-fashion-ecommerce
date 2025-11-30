@@ -52,7 +52,7 @@
                     <li>
                         <form action="{{ route('logout') }}" method="POST" id="logout-form" style="margin:0;" onsubmit="return confirm('Apakah Anda yakin ingin keluar?');">
                             @csrf
-                            <button type="submit">Log Out</button>
+                            <button type="submit" class="btn-logout-menu">Log Out</button>
                         </form>
                     </li>
                 </ul>

@@ -15,7 +15,6 @@
     <link rel="stylesheet" href="{{ asset('css/product-detail.css') }}">
     <title>{{ $product->product_name }} - KAY-A Fashion</title>
     
-    {{-- Ini penting untuk AJAX Wishlist --}}
     <meta name="csrf-token" content="{{ csrf_token() }}"> 
 </head>
 <body>
@@ -58,18 +57,26 @@
                 <p class="product-price">Rp {{ number_format($product->price, 0, ',', '.') }}</p>
 
                 <div class="product-description">
-                    <p>Tampil stylish dan unik...</p>
-                    <h3>Detail Produk:</h3>
+                    <p>{{ $product->description }}</p>
+                    
+                    <h3>Spesifikasi Produk:</h3>
                     <ul>
-                        <li>Material: {{ $product->material ?? 'Unknown' }}</li>
-                        </ul>
+                        <li>Warna: {{ $product->color }}</li>
+                        <li>Ukuran: {{ $product->size }}</li>
+                        <li>Stok Tersedia: {{ $product->stock_quantity }} pcs</li>
+                        
+                        <li>Kategori: {{ $product->category_name }}</li>
+                        @if($product->subCategory_name)
+                            <li>Tipe: {{ $product->subCategory_name }}</li>
+                        @endif
+                    </ul>
                 </div>
 
                 <form action="{{ route('cart.add', $product->productID) }}" method="POST" class="add-to-cart-form" onsubmit="return confirm('Add to Cart?');">
                     @csrf
                     <div class="quantity-selector">
                         <button type="button" id="decreaseQty">-</button>
-                        <input type="number" name="quantity" id="quantity" value="1" min="1" readonly>
+                        <input type="number" name="quantity" id="quantity" value="1" min="1" max="{{ $product->stock_quantity }}" readonly>
                         <button type="button" id="increaseQty">+</button>
                     </div>
 

@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\OrderController;
 
 
-
 Route::get('/signup', [AuthController::class, 'showRegistrationForm'])->name('signUp'); 
 Route::post('/signup', [AuthController::class, 'register']); 
 
@@ -30,7 +29,7 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-
+//route publik
 Route::get('/', [ProductController::class, 'dashboard'])->name('home');
 Route::get('/dashboard', [ProductController::class, 'dashboard'])->name('dashboard');
 
@@ -42,18 +41,13 @@ Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.s
 
 Route::get('/search', [ProductController::class, 'search'])->name('search');
 
-Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
-Route::post('/checkout', [OrderController::class, 'placeOrder'])->name('checkout.place');
-
 // --- ROUTE TERPROTEKSI (Membutuhkan Login) ---
 Route::middleware(['auth'])->group(function () {
     
-    // Profile Management (Dikelola oleh AuthController, yang memanggil OrderController jika section=order)
+    //profile and order management
     Route::get('/profile', [AuthController::class, 'profile'])->name('profile');
     Route::put('/profile/update', [AuthController::class, 'updateProfile'])->name('profile.update');
     Route::delete('/profile/delete', [AuthController::class, 'deleteAccount'])->name('profile.delete');
-
-    // Order Status Update (TAMBAHAN INI)
     Route::post('/order/{id}/status/update', [OrderController::class, 'updateOrderStatus'])->name('order.update.status');
 
     // Wishlist
@@ -67,10 +61,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/cart', [ProductController::class, 'cart'])->name('cart');
     Route::post('/cart/update/{id}', [ProductController::class, 'updateCart'])->name('cart.update');
 
-    //Product Detail
-    Route::get('/product/{id}', [ProductController::class, 'show'])->name('product.show');
-
-    //Buy Now
-    Route::post('/product/{id}/buy-now', [OrderController::class, 'buyNow'])
-    ->name('product.buyNow');
+    //Buy Now n checkout
+    Route::get('/checkout', [OrderController::class, 'checkout'])->name('checkout');
+    Route::post('/checkout', [OrderController::class, 'placeOrder'])->name('checkout.place');
+    Route::post('/product/{id}/buy-now', [OrderController::class, 'buyNow'])->name('product.buyNow');
 });

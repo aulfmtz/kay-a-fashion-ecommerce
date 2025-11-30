@@ -1,4 +1,3 @@
-// public/js/product-detail.js
 document.addEventListener('DOMContentLoaded', function() {
     const quantityInput = document.getElementById('quantity');
     const decreaseButton = document.getElementById('decreaseQty');
@@ -26,7 +25,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const productId = this.dataset.productId;
             const csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : '';
 
-            // Toggle active class immediately for visual feedback
             this.classList.toggle('active');
 
             // Send AJAX request to toggle wishlist status
@@ -37,11 +35,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': csrfToken // Ensure CSRF token is sent for Laravel POST requests
                 },
-                // body: JSON.stringify({ productId: productId }) // Not strictly needed if ID is in URL
             })
             .then(response => {
                 if (!response.ok) {
-                    // If response is not OK, revert UI change and log error
                     this.classList.toggle('active');
                     throw new Error('Network response was not ok.');
                 }
@@ -53,16 +49,12 @@ document.addEventListener('DOMContentLoaded', function() {
             })
             .catch(error => {
                 console.error('There was a problem with the wishlist operation:', error);
-                // Revert UI change if API call fails
                 this.classList.toggle('active');
                 alert("Gagal menambahkan ke wishlist. Pastikan Anda sudah login.");
             });
         });
     }
 
-    // Optional: "Buy Now" button functionality
-    // Currently set to type="button", you might want to redirect directly to checkout
-    // "Buy Now" button functionality
     const buyNowButton = document.querySelector('.buy-now-btn');
     if (buyNowButton) {
         buyNowButton.addEventListener('click', function() {

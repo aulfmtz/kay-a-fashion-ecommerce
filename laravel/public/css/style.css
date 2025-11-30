@@ -41,7 +41,7 @@ input[type="text"]:focus,
 input[type="tel"]:focus,
 textarea:focus 
 {
-    border-color: #5b9bd5; /* Ganti border saat fokus */
+    border-color: #5b9bd5;
     box-shadow: 0 0 5px rgba(91, 155, 213, 0.5);
     outline: none; 
     background-color: #fff;
@@ -92,7 +92,7 @@ button[type="submit"] {
 }
 
 .remember-me input[type="checkbox"] {
-    width: auto; /* Reset lebar checkbox agar tidak full width */
+    width: auto;
     margin: 0;
     cursor: pointer;
 }
@@ -130,13 +130,13 @@ button[type="submit"] {
 */
 
 .signup-container div[style*="color: red"] ul {
-    list-style-type: none; /* Hapus bullet point */
+    list-style-type: none;
     padding: 0;
     margin: 0;
 }
 
 .signup-container div[style*="color: red"] li {
-    color: #cc0000; /* Warna teks error yang lebih kuat */
+    color: #cc0000;
     font-size: 14px;
 }
 
@@ -151,7 +151,7 @@ button[type="submit"] {
     font-size: 14px;
     display: flex;
     align-items: center;
-    gap: 10px; /* Jarak antara ikon dan teks */
+    gap: 10px;
 }
 
 .success-alert {
@@ -181,7 +181,7 @@ button[type="submit"] {
 /* Ikon Show/Hide */
 .toggle-password {
     position: absolute;
-    top: 23px;
+    top: 50%;
     right: 10px;
     transform: translateY(-50%);
     background: none;
@@ -203,7 +203,7 @@ button[type="submit"] {
     display: block;
     font-size: 12px;
     color: #cc0000;
-    height: 15px; /* Reservasi tinggi agar layout tidak lompat */
+    height: 15px;
     margin-bottom: 5px;
 }
 

@@ -21,6 +21,18 @@
 .profile-sidebar {
     flex: 1;
     min-width: 300px;
+    text-align: center;
+}
+
+/* .profile-menu button.btn-logout-menu {
+    color: #cc0000;
+    font-weight: 600;
+    transition: all 0.3s ease;
+} */
+
+.profile-menu button.btn-logout-menu:hover {
+    background-color: #cc0000;
+    color: #ffffff;
 }
 
 .user-summary-box {
@@ -39,11 +51,13 @@
     margin: 0;
     font-size: 16px;
     font-weight: 700;
+    text-align: left;
 }
 .user-info p {
     margin: 5px 0 0;
     font-size: 14px;
     color: #555;
+    text-align: left;
 }
 
 
@@ -67,7 +81,7 @@
     background: none;
     border: none;
     width: 100%;
-    text-align: center;
+    text-align: left;
     cursor: pointer;
     font-family: 'Montserrat', sans-serif;
 }
@@ -246,9 +260,9 @@
 .detail-content-summary {
     width: 380px; 
     margin: 10px 0;
-    padding: 25px; /* Tambahkan padding agar sama dengan order-summary-box di checkout */
-    background-color: #f9f9f9; /* Background dari checkout */
-    border: 1px solid #e0e0e0; /* Border dari checkout */
+    padding: 25px;
+    background-color: #f9f9f9;
+    border: 1px solid #e0e0e0;
     border-radius: 5px;
 }
 

@@ -9,9 +9,9 @@ class Payment extends Model
 {
     use HasFactory;
 
-    protected $table = 'payment'; // Nama tabel di database
-    protected $primaryKey = 'paymentID'; // Primary key custom
-    public $timestamps = false; // Karena tabel ini tidak punya created_at/updated_at
+    protected $table = 'payment';
+    protected $primaryKey = 'paymentID';
+    public $timestamps = false;
 
     protected $fillable = [
         'orderID',

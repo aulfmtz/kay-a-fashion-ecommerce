@@ -197,11 +197,9 @@ class ProductController extends Controller
         $currentCartQuantity = $cartItem ? $cartItem->quantity : 0;
         $newTotalQuantity = $currentCartQuantity + $quantity;
 
-        // --- VALIDASI STOK ---
         if ($newTotalQuantity > $product->stock_quantity) {
             return back()->with('error', 'Stok tidak mencukupi. Stok tersedia: ' . $product->stock_quantity . ' unit.');
         }
-        // --- END VALIDASI STOK ---
 
         if ($cartItem) {
             $cartItem->quantity += $quantity;
@@ -213,7 +211,6 @@ class ProductController extends Controller
                 'quantity' => $quantity,
             ]);
         }
-
         return back()->with('success', 'Produk ditambahkan ke keranjang.');
     }
 
@@ -271,11 +268,9 @@ class ProductController extends Controller
             $newQuantity--;
         }
 
-        // --- VALIDASI STOK ---
         if ($request->action === 'increase' && $newQuantity > $product->stock_quantity) {
              return back()->with('error', 'Tidak bisa menambahkan lagi. Stok maksimum: ' . $product->stock_quantity . ' unit.');
         }
-        // --- END VALIDASI STOK ---
 
         if ($newQuantity > 0) {
             $cartItem->quantity = $newQuantity;
