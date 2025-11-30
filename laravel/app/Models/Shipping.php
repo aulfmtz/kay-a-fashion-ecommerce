@@ -13,13 +13,14 @@ class Shipping extends Model
     protected $primaryKey = 'shippingID';
     public $timestamps = false;
 
-    protected $fillable = [
-        'orderID',
-        'tracking_number',
-        'carrier',
-        'status',
-        'estimated_delivery'
-    ];
+   protected $fillable = [
+    'orderID',
+    'tracking_number',
+    'carrier',
+    'shipping_cost',  
+    'status',
+    'estimated_delivery',
+];
 
     public function order()
     {

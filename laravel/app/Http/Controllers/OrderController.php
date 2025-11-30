@@ -21,6 +21,7 @@ class OrderController extends Controller
         if (!Auth::check()) {
             return ['orders' => collect([])];
         }
+
         $userID = Auth::id();
 
         // 1. Ambil data pesanan utama
@@ -29,23 +30,42 @@ class OrderController extends Controller
                     ->orderBy('order_date', 'DESC')
                     ->get();
 
+        // Kalau belum pernah order, langsung balikin saja
+        if ($orders->isEmpty()) {
+            return ['orders' => $orders];
+        }
+
         $orderIDs = $orders->pluck('orderID')->toArray();
         
-        // 2. Ambil semua item pesanan dan detail produk (join order_item dan product)
+        // 2. Ambil semua item pesanan dan detail produk (join order_items dan product)
         $orderItems = DB::table('order_items')
                         ->join('product', 'order_items.productID', '=', 'product.productID')
                         ->select('order_items.*', 'product.product_name', 'product.image_url')
                         ->whereIn('order_items.orderID', $orderIDs)
                         ->get()
-                        ->groupBy('orderID'); 
+                        ->groupBy('orderID');
 
-        // 3. Gabungkan item ke dalam objek order
+        // 3. Ambil data shipping (kurir, status, dll)
+        $shippings = DB::table('shipping')
+            ->whereIn('orderID', $orderIDs)
+            ->get()
+            ->keyBy('orderID');
+
         foreach ($orders as $order) {
-            $order->items = $orderItems[$order->orderID] ?? collect([]);
+            $order->shipping = $shippings[$order->orderID] ?? null;
+        }
+
+
+        // 4. Gabungkan item + shipping ke dalam objek order
+        foreach ($orders as $order) {
+            $order->items    = $orderItems[$order->orderID] ?? collect([]);
+            $order->shipping = $shippings[$order->orderID] ?? null;
+            // sekarang di Blade kamu bisa akses: $order->shipping->carrier
         }
 
         return ['orders' => $orders];
     }
+
     
     // Fungsi untuk memperbarui status pesanan (Sudah dibayar/Sudah diterima)
     public function updateOrderStatus($orderID, Request $request)
@@ -159,7 +179,7 @@ class OrderController extends Controller
             'courier'          => 'required|string',
         ]);
 
-        // Ambil daftar productID yang ikut checkout (dari hidden input di checkout.blade)
+        // --- AMBIL PRODUCT YANG DI-CHECKOUT ---
         $itemsParam = $request->input('items');
 
         if ($itemsParam) {
@@ -170,7 +190,6 @@ class OrderController extends Controller
                 ->values()
                 ->all();
         } else {
-            // fallback: semua item di cart user
             $productIds = Cart::where('userID', $user->userID)->pluck('productID')->toArray();
         }
 
@@ -178,12 +197,12 @@ class OrderController extends Controller
             return redirect()->route('cart')->with('error', 'Tidak ada produk yang dipilih untuk checkout.');
         }
 
+        // --- INI PENTING: AMBIL SHIPPING COST DARI FORM ---
         $shippingCost = (int) $request->input('shipping_cost', 0);
 
         DB::beginTransaction();
 
         try {
-            // Ambil item cart yang mau di-checkout
             $cartItems = Cart::where('userID', $user->userID)
                 ->whereIn('productID', $productIds)
                 ->get();
@@ -194,9 +213,8 @@ class OrderController extends Controller
 
             $totalProducts = 0;
 
-            // 1) CEK STOK & HITUNG TOTAL PRODUK
+            // HITUNG TOTAL PRODUK + CEK STOK
             foreach ($cartItems as $item) {
-                // kalau mau aman dari race condition, boleh pakai lockForUpdate()
                 $product = Product::find($item->productID);
 
                 if (!$product) {
@@ -213,9 +231,10 @@ class OrderController extends Controller
                 $totalProducts += $product->price * $item->quantity;
             }
 
+            // TOTAL + ONGKIR
             $grandTotal = $totalProducts + $shippingCost;
 
-            // 2) BUAT ORDER
+            // BUAT ORDER
             $order = Order::create([
                 'userID'           => $user->userID,
                 'order_date'       => now(),
@@ -224,7 +243,7 @@ class OrderController extends Controller
                 'shipping_address' => $request->shipping_address,
             ]);
 
-            // 3) BUAT ORDER ITEMS + KURANGI STOK PRODUK
+            // ORDER ITEMS + KURANGI STOK
             foreach ($cartItems as $item) {
                 $product = Product::find($item->productID);
 
@@ -235,30 +254,30 @@ class OrderController extends Controller
                     'price'     => $product->price,
                 ]);
 
-                // KURANGI STOK
                 $product->stock_quantity -= $item->quantity;
                 $product->save();
             }
 
-            // 4) PAYMENT
+            // PAYMENT
             Payment::create([
                 'orderID'    => $order->orderID,
                 'amount'     => $grandTotal,
-                'pay_date'   => now(), // bisa diganti null kalau mau diisi saat "Sudah dibayar"
+                'pay_date'   => now(),
                 'pay_method' => $request->payment_method,
                 'status'     => 'Pending',
             ]);
 
-            // 5) SHIPPING
+            // SHIPPING  (INI YANG NGISI shipping_cost)
             Shipping::create([
                 'orderID'            => $order->orderID,
                 'tracking_number'    => 'TRK-' . strtoupper(uniqid()),
                 'carrier'            => $request->courier,
+                'shipping_cost'      => $shippingCost,      // <── WAJIB
                 'status'             => 'Processing',
                 'estimated_delivery' => now()->addDays(3),
             ]);
 
-            // 6) HAPUS HANYA ITEM YANG DI-CHECKOUT dari CART
+            // HAPUS ITEM YANG DI-CHECKOUT DARI CART
             Cart::where('userID', $user->userID)
                 ->whereIn('productID', $productIds)
                 ->delete();
@@ -268,13 +287,11 @@ class OrderController extends Controller
             return redirect()
                 ->route('profile', ['section' => 'order'])
                 ->with('success', 'Pesanan berhasil dibuat!');
-
         } catch (\Exception $e) {
             DB::rollBack();
             return back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
-
 
     //Buy Now
     public function buyNow(Request $request, $productId)

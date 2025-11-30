@@ -1,13 +1,10 @@
-// public/js/checkout.js
 document.addEventListener('DOMContentLoaded', function () {
     const courierSelect = document.getElementById('courier-select');
     const shippingSpan  = document.getElementById('shipping-value');
     const totalSpan     = document.getElementById('total-value');
-    const subtotalSpan  = document.getElementById('subtotal-value');
     const shippingInput = document.getElementById('shipping-cost');
     const summaryBox    = document.querySelector('.order-summary-box');
 
-    // Ambil subtotal asli dari data attribute
     const subtotal = summaryBox ? Number(summaryBox.dataset.subtotal || 0) : 0;
 
     function formatRupiah(number) {
@@ -34,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
             totalSpan.textContent = formatRupiah(grandTotal);
         }
 
-        // Simpan ke hidden input supaya bisa dipakai di backend kalau perlu
+        // INI YANG PENTING: dikirim ke backend
         if (shippingInput) {
             shippingInput.value = shippingCost;
         }
@@ -43,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (courierSelect) {
         courierSelect.addEventListener('change', updateTotals);
 
-        // Kalau user sudah pernah pilih (old('courier')), auto-update saat load
+        // Kalau user pernah pilih courier (old value), hitung ulang saat load
         if (courierSelect.value) {
             updateTotals();
         }

@@ -50,7 +50,7 @@
                     </li>
 
                     <li>
-                    <form action="{{ route('logout') }}" method="POST" id="logout-form" style="margin:0;" onsubmit="return confirm('Apakah Anda yakin ingin keluar?');">
+                        <form action="{{ route('logout') }}" method="POST" id="logout-form" style="margin:0;" onsubmit="return confirm('Apakah Anda yakin ingin keluar?');">
                             @csrf
                             <button type="submit">Log Out</button>
                         </form>
@@ -174,9 +174,10 @@
                                     <th>Order ID</th>
                                     <th>Date</th>
                                     <th>Status</th>
+                                    <th>Courier</th> {{-- NEW --}}
                                     <th>Total Amount</th>
                                     <th style="width: 140px;">Action</th>
-                                    <th></th> {{-- KOLOM IKON TOGGLE PALING KANAN --}}
+                                    <th></th> {{-- toggle icon --}}
                                 </tr>
                             </thead>
                             <tbody>
@@ -192,6 +193,17 @@
                                             {{ $order->status }}
                                         </span>
                                     </td>
+
+                                    {{-- COURIER --}}
+                                    <td>
+                                        @if($order->shipping)
+                                            {{ $order->shipping->carrier }} - 
+                                            Rp {{ number_format($order->shipping->shipping_cost, 0, ',', '.') }}
+                                        @else
+                                            -
+                                        @endif
+                                    </td>
+
                                     <td>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</td>
                                     
                                     {{-- KOLOM AKSI --}}
@@ -215,15 +227,15 @@
                                         @endif
                                     </td>
                                     
-                                    {{-- PENGATURAN IKON TOGGLE DI KOLOM PALING KANAN --}}
+                                    {{-- ICON TOGGLE DETAIL --}}
                                     <td style="width: 20px;">
                                         <i class="fas fa-chevron-down toggle-detail" style="cursor: pointer;"></i>
                                     </td>
                                 </tr>
 
-                                {{-- BARIS DETAIL YANG TERSEMBUNYI (Order Summary Style) --}}
+                                {{-- DETAIL ORDER (ORDER SUMMARY) --}}
                                 <tr class="order-detail-row" id="detail-{{ $order->orderID }}">
-                                    <td colspan="6">
+                                    <td colspan="7">
                                         <div class="detail-content-summary">
                                             <h2 class="section-title" style="margin-top:0; border-bottom: none; padding-bottom: 0;">ORDER SUMMARY</h2>
                                             
@@ -250,10 +262,18 @@
                                                 <span>Subtotal</span>
                                                 <span>Rp {{ number_format($currentSubtotal, 0, ',', '.') }}</span>
                                             </div>
-                                            <div class="summary-row">
+                                           <div class="summary-row">
                                                 <span>Shipping</span>
-                                                <span>To be calculated</span>
+                                                <span>
+                                                    @if($order->shipping)
+                                                        {{ $order->shipping->carrier }} -
+                                                        Rp {{ number_format($order->shipping->shipping_cost, 0, ',', '.') }}
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </span>
                                             </div>
+
                                             <div class="summary-row total">
                                                 <span>Total</span>
                                                 <span>Rp {{ number_format($order->total_amount, 0, ',', '.') }}</span>
@@ -285,11 +305,8 @@
                     const detailRow = document.getElementById(`detail-${orderId}`);
 
                     if (detailRow) {
-                        // Toggle visibility of the detail row
                         const isVisible = detailRow.style.display === 'table-row';
                         detailRow.style.display = isVisible ? 'none' : 'table-row';
-                        
-                        // Rotate icon for visual feedback
                         icon.style.transform = isVisible ? 'rotate(0deg)' : 'rotate(180deg)';
                     }
                 });
