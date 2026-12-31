@@ -27,7 +27,7 @@
                 <div class="carousel-slide" style="background-image: url('{{ asset('img/cover/accessories-cover-4.jpg') }}'); background-position: center 50%;"></div>
                 <div class="carousel-slide" style="background-image: url('{{ asset('img/cover/accessories-cover-1.jpg') }}'); background-position: center 50%;"></div>
                 <div class="carousel-slide" style="background-image: url('{{ asset('img/cover/accessories-cover-3.jpg') }}'); background-position: center 50%;"></div>
-                <div class="carousel-slide" style="background-image: url('{{ asset('img/cover/accessories-cover-2.jpg') }}'); background-position: center 50%;"></div>
+                <div class="carousel-slide" style="background-image: url('{{ asset('img/cover/accessories-cover-2.JPG') }}'); background-position: center 50%;"></div>
             </div>
         </div>
         <button class="prev" onclick="changeSlide(-1)">&#10094;</button>

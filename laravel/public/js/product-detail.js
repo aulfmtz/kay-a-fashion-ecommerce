@@ -15,7 +15,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         increaseButton.addEventListener('click', function() {
             let currentQty = parseInt(quantityInput.value);
-            quantityInput.value = currentQty + 1;
+            const maxQty = parseInt(quantityInput.getAttribute('max')) || Infinity;
+            if (currentQty < maxQty) {
+                quantityInput.value = currentQty + 1;
+            }
         });
     }
 

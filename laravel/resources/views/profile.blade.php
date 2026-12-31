@@ -144,7 +144,7 @@
                     <form action="{{ route('profile.update') }}" method="POST" class="info-display-group">
                         @csrf
                         @method('PUT')
-                        
+                        <input type="hidden" name="address_edit_mode" value="1">
                         <input type="hidden" name="username" value="{{ Auth::user()->username }}">
                         <input type="hidden" name="email" value="{{ Auth::user()->email }}">
                         <input type="hidden" name="phone" value="{{ Auth::user()->phone }}">

@@ -49,11 +49,6 @@ class OrderController extends Controller
             ->get()
             ->keyBy('orderID');
 
-        foreach ($orders as $order) {
-            $order->shipping = $shippings[$order->orderID] ?? null;
-        }
-
-
         // Gabungkan item + shipping ke dalam objek order
         foreach ($orders as $order) {
             $order->items    = $orderItems[$order->orderID] ?? collect([]);
@@ -96,7 +91,14 @@ class OrderController extends Controller
             DB::table('order')
               ->where('orderID', $orderID)
               ->update(['status' => $newStatus]);
-                              
+
+            if ($newStatus == 'Sudah dibayar') {
+                DB::table('payment')->where('orderID', $orderID)->update(['status' => 'Paid']);
+                DB::table('shipping')->where('orderID', $orderID)->update(['status' => 'Shipped']);
+            } elseif ($newStatus == 'Sudah diterima') {
+                DB::table('shipping')->where('orderID', $orderID)->update(['status' => 'Delivered']);
+            }
+
             return back()->with('success', $successMessage);
         }
 
@@ -191,7 +193,12 @@ class OrderController extends Controller
             return redirect()->route('cart')->with('error', 'Tidak ada produk yang dipilih untuk checkout.');
         }
 
-        $shippingCost = (int) $request->input('shipping_cost', 0);
+        $courierRates = [
+            'JNE'     => 20000,
+            'SiCepat' => 18000,
+            'J&T'     => 19000,
+        ];
+        $shippingCost = $courierRates[$request->courier] ?? 0;
 
         DB::beginTransaction();
 

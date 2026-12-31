@@ -10,9 +10,7 @@ class Cart extends Model
 
     protected $table = 'cart';
 
-    // PILIH SALAH SATU
-    // protected $primaryKey = 'cartID';
-    protected $primaryKey = 'paymentID'; 
+    protected $primaryKey = 'cartID';
 
     public $timestamps = false; 
 

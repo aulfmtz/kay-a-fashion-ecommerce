@@ -124,7 +124,7 @@ class AuthController extends Controller
 
     public function sendResetLink(Request $request) {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email:rfc,dns,filter', 
+            'email' => 'required|email',
         ], [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email anda salah, tidak terdaftar.',
